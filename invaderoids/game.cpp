@@ -1,0 +1,415 @@
+#include <cstdio>
+#include <Arduino.h>
+
+#include "game.h"
+#include "player.h"
+#include "enemy.h"
+#include "bullet.h"
+#include "sounds.h"
+#include "tunes.h"
+#include "images.h"
+#include "font_8x5.h"
+#include "font_16x12.h"
+#include "ili934x.h"
+
+
+int c_game :: count_enemies_alive() {
+    int c = 0;
+    for (auto &e : m_enemies) if (e.alive) c++;
+    return c;
+}
+
+uint16_t c_game :: gray_color(int brightness) {
+    return m_frame_buffer.colour565(brightness, brightness, brightness);
+}
+
+void c_game :: init_stars() {
+  m_stars.clear();
+  for (int i = 0; i < m_num_stars; i++) {
+      m_star s;
+      s.x = rand() % m_width;
+      s.y = rand() % m_height;
+      s.speed = 1 + (rand() % 3);  // parallax
+      s.baseBright = 8 + rand() % 24; // baseline brightness
+      s.color = gray_color(s.baseBright*8);
+      m_stars.push_back(s);
+  }
+}
+
+void c_game :: update_stars() {
+  for (auto &s : m_stars) {
+    // scroll down
+    s.y += s.speed;
+    if (s.y >= m_height) {
+      s.y = 0;
+      s.x = rand() % m_width;
+      s.baseBright = 8 + rand() % 24;
+    }
+
+    // twinkle chance
+    if ((rand() % 50) == 0) { // ~1 in 50 chance per frame
+      int flicker = (rand() % 7) - 3; // -3..+3
+      int b = s.baseBright + flicker;
+      if (b < 0) b = 0;
+      if (b > 31) b = 31;
+      s.color = gray_color(b*8);
+    }
+  }
+}
+
+void c_game :: draw_stars() {
+  for (auto &s : m_stars) {
+    m_frame_buffer.set_pixel(s.x, s.y, s.color);
+  }
+}
+
+void c_game :: enemy_fire() {
+  for (auto &b : m_player_bullets) b.update();
+  for (auto &b : m_enemy_bullets) b.update();
+
+  if (count_enemies_alive() == 0) return;
+  if (m_frame_count-m_last_enemy_shot < 20) return; //1 second
+  m_last_enemy_shot = m_frame_count;
+
+  // Pick a random enemy that is still alive
+  int idx;
+  while(1){
+    idx = rand() % m_enemies.size();
+    if(m_enemies[idx].alive) break;
+  }
+
+  m_enemy_bullets.emplace_back(
+    *this,
+    m_enemies[idx].x + ENEMY_WIDTH / 2,
+    m_enemies[idx].y + ENEMY_HEIGHT,
+    +4,   // moves downward
+    COLOUR_RED
+  );
+
+  sound_generator.tones.emplace_back(200, 200, 1000, 600, square_wave, 2);
+  sound_generator.tones.emplace_back(202, 202, 1000, 600, square_wave, 2);
+  sound_generator.noises.emplace_back(1000, 4, 16, 300, 2);
+}
+
+void c_game :: setup_game() {
+    m_enemies.clear();
+    m_enemy_bullets.clear();
+    m_player_bullets.clear();
+    for (int row = 0; row < m_num_rows; row++) {
+        for (int col = 0; col < 8; col++) {
+            m_enemies.emplace_back(*this, col * 24 + 10, row * 20 + 40, row);
+        }
+    }
+    m_player_lives = 3;
+    m_enemy_dir = 1;
+    m_current_row = 0;
+    m_last_enemy_move = 0;
+    m_last_enemy_shot = 0;
+    m_total_score = 0;
+    init_stars();
+}
+
+void c_game :: move_enemies() {
+
+  if (m_frame_count - m_last_enemy_move < count_enemies_alive()*4/m_enemies.size()) return;
+  m_last_enemy_move = m_frame_count;
+
+  bool can_move = true;
+  for (auto &e : m_enemies) {
+    if (e.alive && e.row == m_current_row) {
+      if(m_enemy_dir > 0) {
+        if (e.x + ENEMY_WIDTH + m_enemy_speed >= m_width) {
+          can_move = false;
+        }
+      } else {
+        if (e.x - m_enemy_speed < 0) {
+          can_move = false;
+        }
+      }
+    }
+  }
+
+  // If edge hit → reverse and drop entire block down
+  if(!can_move) {
+    m_enemy_dir *= -1;
+    for (auto &e : m_enemies) {
+        if (e.alive && !can_move) e.y += m_enemy_y; 
+    }
+  }
+
+  for (auto &e : m_enemies) {
+    if (e.alive && e.row == m_current_row) {
+      e.x += m_enemy_dir * m_enemy_speed;
+    }
+  }
+
+  // Next row for next tick
+  m_current_row++;
+  if (m_current_row >= m_num_rows) m_current_row = 0;
+
+}
+
+void c_game :: run() {
+
+  c_track next_jingle(sound_generator, Next, sizeof(Next)/sizeof(note_t), sin_wave, 2);
+  c_track start_jingle(sound_generator, Start, sizeof(Start)/sizeof(note_t), sin_wave, 2);
+  c_track killed_jingle(sound_generator, Killed, sizeof(Killed)/sizeof(note_t), sin_wave, 2);
+
+  uint8_t fire_repeat = 0;
+
+  while(1)
+  {
+    setup_game();
+    splash_screen();  
+    start_jingle.play();
+    
+    do {
+      
+      uint32_t t0 = millis();
+      m_frame_buffer.clear(COLOUR_BLACK);
+
+      // --- Input ---
+      if (m_left_button.is_pressed()||m_left_button.is_held()) {
+          m_player.moveLeft();
+      }
+      if (m_right_button.is_pressed()||m_right_button.is_held()) {
+          m_player.moveRight();
+      }
+      if (m_fire_button.is_pressed()) {
+        m_player_bullets.emplace_back(*this, m_player.x + PLAYER_WIDTH/2, m_player.y, -5, COLOUR_CYAN);
+        sound_generator.tones.emplace_back(1000, 400, 1000, 500, square_wave, 2);
+      }
+      if (m_fire_button.is_held()) {
+        if(!fire_repeat--){
+          m_player_bullets.emplace_back(*this, m_player.x + PLAYER_WIDTH/2, m_player.y, -5, COLOUR_CYAN);
+          sound_generator.tones.emplace_back(1000, 400, 1000, 500, square_wave, 2);
+          fire_repeat = 3;
+        }
+      }
+      
+  
+      enemy_fire();
+      collision_detection(killed_jingle);
+      update_stars();
+      asteroid.update();
+      guardian.update();
+      dive_bomber.update();
+      move_enemies();
+      draw();
+      m_display->writeImage(0, 0, m_width, m_height, m_buffer);    
+
+      if (!count_enemies_alive()) next_level(next_jingle);    
+
+      start_jingle.run();
+      killed_jingle.run();
+      next_jingle.run();
+      sound_generator.run();
+
+      Serial.print("refresh: ");
+      Serial.println(millis()-t0);
+      m_frame_count++;
+
+    } while(!is_game_over());
+    game_over_screen();
+  }
+}
+
+void c_game :: collision_detection(c_track &killed_jingle)
+{
+  // Player bullet hitting enemy
+  for (auto &e : m_enemies) {
+      for (auto &b : m_player_bullets) {
+          if (b.active && e.alive &&
+              b.x >= e.x && b.x <= e.x + ENEMY_WIDTH &&
+              b.y >= e.y && b.y <= e.y + ENEMY_HEIGHT) {
+              e.alive = false;
+              e.explode();
+              m_total_score += e.score;
+              sound_generator.tones.emplace_back(100, 110, 1000, 200, square_wave, 2);
+              sound_generator.noises.emplace_back(1000, 4, 16, 500, 2);  
+              b.active = false;
+          }
+      }
+  }
+
+  // Player bullet hitting guardian
+  for (auto &b : m_player_bullets) {
+      if (b.active && guardian.active &&
+          b.x >= guardian.x && b.x <= guardian.x + ENEMY_WIDTH &&
+          b.y >= guardian.y && b.y <= guardian.y + ENEMY_HEIGHT) {
+          guardian.active = false;
+          guardian.explode();
+          sound_generator.tones.emplace_back(100, 110, 1000, 200, square_wave, 2);
+          sound_generator.noises.emplace_back(1000, 4, 16, 500, 2);  
+      }
+  }
+
+  //asteroid hitting enemy
+  for (auto &e : m_enemies) {
+    if (asteroid.active && e.alive &&
+        asteroid.x >= e.x && asteroid.x <= e.x + ENEMY_WIDTH &&
+        asteroid.y >= e.y && asteroid.y <= e.y + ENEMY_HEIGHT) {
+        e.alive = false;
+        e.explode();
+        sound_generator.tones.emplace_back(100, 110, 1000, 200, square_wave, 2);
+        sound_generator.noises.emplace_back(1000, 4, 16, 500, 2);  
+    }
+  }  
+
+  // Enemy bullet hitting player
+  for (auto &b : m_enemy_bullets) {
+      if (b.active &&
+          b.x >= m_player.x && b.x <= m_player.x + PLAYER_WIDTH &&
+          b.y >= m_player.y && b.y <= m_player.y + PLAYER_HEIGHT) {
+          b.active = false;
+          m_player_lives--;
+          m_player.explode();
+          sound_generator.tones.emplace_back(100, 110, 1000, 200, square_wave, 2);
+          sound_generator.noises.emplace_back(1000, 4, 16, 500, 2);
+          killed_jingle.play();
+      }
+  }
+
+  // Asteroid hitting player
+  if (asteroid.active &&
+      asteroid.x >= m_player.x && asteroid.x <= m_player.x + PLAYER_WIDTH &&
+      asteroid.y >= m_player.y && asteroid.y <= m_player.y + PLAYER_HEIGHT) {
+      asteroid.active = false;
+      m_player_lives--;
+      m_player.explode();
+      sound_generator.tones.emplace_back(100, 110, 1000, 200, square_wave, 2);
+      sound_generator.noises.emplace_back(1000, 4, 16, 500, 2);
+      killed_jingle.play();
+  }
+
+  // Guardian hitting player
+  if (guardian.active &&
+      guardian.x >= m_player.x && guardian.x <= m_player.x + PLAYER_WIDTH &&
+      guardian.y >= m_player.y && guardian.y <= m_player.y + PLAYER_HEIGHT) {
+      guardian.active = false;
+      if(m_player_lives < 3) m_player_lives++;
+      sound_generator.tones.emplace_back(800, 2000, 2000, 1000, sin_wave, 2);
+  }
+}
+
+void c_game :: draw()
+{
+  draw_stars();
+  m_player.draw();
+  asteroid.draw();
+  guardian.draw();
+  dive_bomber.draw();
+  for (auto &b : m_enemies) b.draw();
+  for (auto &b : m_player_bullets) b.draw();
+  for (auto &b : m_enemy_bullets) b.draw();
+  update_status();
+}
+
+void c_game :: update_status()
+{
+  //display score
+  char buffer[6];
+  snprintf(buffer, 6, "%05u", m_total_score);
+  m_frame_buffer.draw_string(5, 5, font_16x12, buffer, COLOUR_CYAN);
+  
+  //display lives
+  for(uint8_t idx=0; idx<m_player_lives; ++idx)
+  {
+    m_frame_buffer.draw_image(m_width-((idx+1)*30), 5, 20, 30, (uint16_t*)player_sprite);
+  }
+}
+
+void c_game :: next_level(c_track &next_jingle)
+{
+  next_jingle.play();
+
+  for (auto &e: m_enemies) {
+    e.alive = true;
+  }
+
+  int i = 0;
+  for (int row = 0; row < m_num_rows; row++) {
+    for (int col = 0; col < 8; col++) {
+      m_enemies[i].x = col * 24 + 10;
+      m_enemies[i].y = row * 20 + 40;
+      i++;
+    }
+  }
+  
+}
+
+bool c_game :: is_game_over()
+{
+  for (auto &e: m_enemies) {
+    if(e.alive && e.y+ENEMY_HEIGHT >= m_height) {
+      return true;
+    }
+  }
+  if (m_player_lives <= 0) return true;
+  return false;
+}
+
+
+void c_game :: game_over_screen()
+{
+  c_track backing(sound_generator, RetroGameTheme, sizeof(RetroGameTheme)/sizeof(note_t), square_wave, 3);
+  c_track bass(sound_generator, RetroBass, sizeof(RetroBass)/sizeof(note_t), square_wave, 3);
+  backing.repeat();
+  //bass.repeat();
+  while (!(m_fire_button.is_pressed() || m_fire_button.is_pressed()))
+  {
+    const uint16_t image_width = 150;
+    const uint16_t image_height = 100;
+    uint32_t t0 = millis();
+    m_frame_buffer.clear(COLOUR_BLACK);
+    update_stars();
+    draw_stars();
+    m_frame_buffer.draw_image((m_width-image_width)/2, (m_height-image_height)/2, image_width, image_height, game_over);
+    backing.run();
+    bass.run();
+    sound_generator.run();
+    m_display->writeImage(0, 0, m_width, m_height, m_buffer);
+    Serial.println(millis()-t0);
+  }
+}
+
+void c_game :: splash_screen()
+{
+  c_track backing(sound_generator, RetroGameTheme, sizeof(RetroGameTheme)/sizeof(note_t), square_wave, 3);
+  c_track bass(sound_generator, RetroBass, sizeof(RetroBass)/sizeof(note_t), square_wave, 3);
+  backing.repeat();
+  //bass.repeat();
+  while (!(m_fire_button.is_pressed() || m_fire_button.is_pressed()))
+  {
+    const uint16_t image_width = 320;
+    const uint16_t image_height = 72;
+    m_frame_buffer.clear(COLOUR_BLACK);
+    update_stars();
+    draw_stars();
+    m_frame_buffer.draw_string(5, m_height-15, font_8x5, "Copyright (C) Jonathan Dawson 2025", COLOUR_WHITE, 128);
+    m_frame_buffer.draw_string(5, m_height-25, font_8x5, "101things.readthedocs.io", COLOUR_WHITE, 128);
+    m_frame_buffer.draw_image((m_width-image_width)/2, (m_height-image_height)/2, image_width, image_height, splash);
+    backing.run();
+    //bass.run();
+    sound_generator.run();
+    m_display->writeImage(0, 0, m_width, m_height, m_buffer);
+  }
+}
+
+c_game :: c_game(c_frame_buffer &frame_buffer, ILI934X *display, uint16_t * buffer, uint16_t width, uint16_t height, uint32_t cpu_freq) :
+m_width(width),
+m_height(height),
+m_frame_buffer(frame_buffer),
+sound_generator(cpu_freq),
+m_player(*this),
+m_fire_button(17), 
+m_right_button(21),
+m_left_button(22),
+asteroid(*this),
+guardian(*this),
+dive_bomber(*this)
+{
+  m_display = display;
+  m_buffer = buffer;
+}
+  

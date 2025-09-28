@@ -1,0 +1,102 @@
+#ifndef __GAME_H__
+#define __GAME_H__
+
+#include <cstdint>
+#include <vector>
+#include <algorithm>
+//#include <Arduino.h>
+
+#include "player.h"
+#include "bullet.h"
+#include "enemy.h"
+#include "asteroid.h"
+#include "frame_buffer.h"
+#include "button.h"
+#include "ili934x.h"
+#include "pico/stdlib.h"
+#include "pico/time.h"
+#include "sounds.h"
+
+
+#define PLAYER_WIDTH  20
+#define PLAYER_HEIGHT 30
+#define ENEMY_WIDTH   16
+#define ENEMY_HEIGHT  12
+
+
+struct m_star {
+    int x, y;
+    int speed;      // for parallax
+    uint16_t color; // current color
+    int baseBright; // baseline brightness level
+};
+
+class c_game {
+
+  friend class c_player;
+  friend class c_bullet;
+  friend class c_enemy;
+  friend class c_asteroid;
+  friend class c_guardian;
+  friend class c_dive_bomber;
+
+  button m_fire_button; 
+  button m_right_button; 
+  button m_left_button;
+
+  uint16_t m_width;
+  uint16_t m_height;
+  uint16_t *m_buffer;
+  c_frame_buffer &m_frame_buffer;
+  ILI934X *m_display;
+  c_sound_generator sound_generator;
+
+  c_player m_player;
+  std::vector<c_bullet> m_player_bullets;
+  int m_player_lives = 3;
+
+  c_asteroid asteroid;
+  c_guardian guardian;
+  c_dive_bomber dive_bomber;
+
+
+  std::vector<c_enemy> m_enemies;
+  std::vector<c_bullet> m_enemy_bullets;
+  int m_enemy_dir = 1;       // 1 = right, -1 = left
+  int m_enemy_y = 10;    // pixels to drop when edge hit
+  int m_enemy_speed = 10;    // pixels per step (horizontal)
+  int m_num_rows = 3;
+  int m_current_row = 0;     // which row moves this tick
+  uint32_t m_last_enemy_move;
+  uint32_t m_last_enemy_shot;
+  uint32_t m_current_move_delay;
+  uint32_t m_total_score;
+
+  std::vector<m_star> m_stars;
+  int m_num_stars = 40;
+
+  uint32_t m_frame_count = 0;
+
+  int count_enemies_alive();
+  uint16_t gray_color(int brightness);
+  void init_stars();
+  void update_stars();
+  void draw_stars();
+  void enemy_fire();
+  void setup_game();
+  void move_enemies();
+  bool is_game_over();
+  void splash_screen();
+  void game_over_screen();
+  void next_level(c_track &next_jingle);
+  void update_status();
+  void draw();
+  void collision_detection(c_track &klled_jingle);
+  
+  public:
+  c_game(c_frame_buffer &frame_buffer, ILI934X *display, uint16_t * buffer, uint16_t width, uint16_t height, uint32_t cpu_freq);
+  void run();
+
+};
+
+#endif
