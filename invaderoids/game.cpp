@@ -68,7 +68,7 @@ void c_game :: enemy_fire() {
   for (auto &b : m_enemy_bullets) b.update();
 
   if (count_enemies_alive() == 0) return;
-  if (m_frame_count-m_last_enemy_shot < 20) return; //1 second
+  if (m_frame_count-m_last_enemy_shot < m_enemy_rate_of_fire) return; //1 second
   m_last_enemy_shot = m_frame_count;
 
   // Pick a random enemy that is still alive
@@ -106,7 +106,10 @@ void c_game :: setup_game() {
     m_last_enemy_move = 0;
     m_last_enemy_shot = 0;
     m_total_score = 0;
+    m_tranche = 1;
+    m_level = 1;
     init_stars();
+    set_difficulty();
 }
 
 void c_game :: move_enemies() {
@@ -166,6 +169,7 @@ void c_game :: run() {
     do {
       
       uint32_t t0 = millis();
+      if(m_pause_button.is_pressed()) pause();
       m_frame_buffer.clear(COLOUR_BLACK);
 
       // --- Input ---
@@ -186,6 +190,7 @@ void c_game :: run() {
           fire_repeat = 3;
         }
       }
+
       
   
       enemy_fire();
@@ -308,8 +313,8 @@ void c_game :: draw()
 void c_game :: update_status()
 {
   //display score
-  char buffer[6];
-  snprintf(buffer, 6, "%05u", m_total_score);
+  char buffer[20];
+  snprintf(buffer, 20, "%05u LEVEL %2u", m_total_score, m_level);
   m_frame_buffer.draw_string(5, 5, font_16x12, buffer, COLOUR_CYAN);
   
   //display lives
@@ -319,9 +324,74 @@ void c_game :: update_status()
   }
 }
 
+void c_game :: set_difficulty()
+{
+  switch((m_level-1)%10)
+  {
+    case 0: 
+      m_enemy_rate_of_fire = 60;
+      m_asteroid_interval = 20*30;
+      m_asteroid_speed = 2;
+      break;
+    case 1: 
+      m_enemy_rate_of_fire = 50;
+      m_asteroid_interval = 20*20;
+      m_asteroid_speed = 3;
+      break;
+    case 2: 
+      m_enemy_rate_of_fire = 40;
+      m_asteroid_interval = 20*15;
+      m_asteroid_speed = 4;
+      break;
+    case 3: 
+      m_enemy_rate_of_fire = 30;
+      m_asteroid_interval = 20*10;
+      m_asteroid_speed = 5;
+      break;
+    case 4: 
+      m_enemy_rate_of_fire = 20;
+      m_asteroid_interval = 20*5;
+      m_asteroid_speed = 6;
+      break;
+    case 5: 
+      m_enemy_rate_of_fire = 10;
+      m_asteroid_interval = 20*4;
+      m_asteroid_speed = 7;
+      break;
+    case 6: 
+      m_enemy_rate_of_fire = 5;
+      m_asteroid_interval = 20*3;
+      m_asteroid_speed = 8;
+      break;
+    case 7: 
+      m_enemy_rate_of_fire = 3;
+      m_asteroid_interval = 20*3;
+      m_asteroid_speed = 9;
+      break;
+    case 8: 
+      m_enemy_rate_of_fire = 2;
+      m_asteroid_interval = 20*3;
+      m_asteroid_speed = 10;
+      break;
+    case 9: 
+      m_enemy_rate_of_fire = 1;
+      m_asteroid_interval = 20*3;
+       m_asteroid_speed = 11;
+      break;
+  }
+}
+
 void c_game :: next_level(c_track &next_jingle)
 {
-  next_jingle.play();
+  
+  if(m_tranche == 3) {
+    m_level++;
+    m_tranche = 1;
+    set_difficulty();
+    next_jingle.play();
+  } else {
+    m_tranche++;
+  }
 
   for (auto &e: m_enemies) {
     e.alive = true;
@@ -396,13 +466,28 @@ void c_game :: splash_screen()
   }
 }
 
+void c_game :: pause()
+{
+  while (!m_pause_button.is_pressed())
+  {
+    const uint16_t text_width = 6 * 12;
+    const uint16_t text_height = 12;
+    const uint16_t box_width = text_width + 20;
+    const uint16_t box_height = 20;
+    m_frame_buffer.fill_rect((m_width - box_width)/2, (m_height-box_height)/2, box_width, box_height, COLOUR_YELLOW, 16);
+    m_frame_buffer.draw_string((m_width - text_width)/2, (m_height-text_height)/2, font_16x12, "PAUSED", COLOUR_PURPLE);
+    m_display->writeImage(0, 0, m_width, m_height, m_buffer);
+  }
+}
+
 c_game :: c_game(c_frame_buffer &frame_buffer, ILI934X *display, uint16_t * buffer, uint16_t width, uint16_t height, uint32_t cpu_freq) :
 m_width(width),
 m_height(height),
 m_frame_buffer(frame_buffer),
 sound_generator(cpu_freq),
 m_player(*this),
-m_fire_button(17), 
+m_fire_button(17),
+m_pause_button(20),
 m_right_button(21),
 m_left_button(22),
 asteroid(*this),

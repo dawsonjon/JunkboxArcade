@@ -40,7 +40,8 @@ class c_game {
   friend class c_guardian;
   friend class c_dive_bomber;
 
-  button m_fire_button; 
+  button m_fire_button;
+  button m_pause_button; 
   button m_right_button; 
   button m_left_button;
 
@@ -59,7 +60,6 @@ class c_game {
   c_guardian guardian;
   c_dive_bomber dive_bomber;
 
-
   std::vector<c_enemy> m_enemies;
   std::vector<c_bullet> m_enemy_bullets;
   int m_enemy_dir = 1;       // 1 = right, -1 = left
@@ -71,6 +71,12 @@ class c_game {
   uint32_t m_last_enemy_shot;
   uint32_t m_current_move_delay;
   uint32_t m_total_score;
+  uint32_t m_level;
+  uint32_t m_tranche;
+  uint32_t m_asteroid_interval;
+  uint32_t m_asteroid_speed;
+
+  uint32_t m_enemy_rate_of_fire;
 
   std::vector<m_star> m_stars;
   int m_num_stars = 40;
@@ -92,6 +98,8 @@ class c_game {
   void update_status();
   void draw();
   void collision_detection(c_track &klled_jingle);
+  void pause();
+  void set_difficulty();
   
   public:
   c_game(c_frame_buffer &frame_buffer, ILI934X *display, uint16_t * buffer, uint16_t width, uint16_t height, uint32_t cpu_freq);

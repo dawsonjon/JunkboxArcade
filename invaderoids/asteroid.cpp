@@ -17,7 +17,7 @@ game(game)
 
 void c_asteroid :: update() {
 
-  if(game.m_frame_count - last_asteroid > 20*5)
+  if(game.m_frame_count - last_asteroid > game.m_asteroid_interval)
   {
     x = rand() % game.m_width;
     dx = (int16_t)rand() % 3;
@@ -27,7 +27,7 @@ void c_asteroid :: update() {
     last_asteroid = game.m_frame_count;
     game.sound_generator.noises.emplace_back(2000, 4, 16, 1000, 1);
   }
-  y += 6;
+  y += game.m_asteroid_speed;
   x += dx;
   if (y < 0 || y > game.m_height) active = false;
 
@@ -97,15 +97,24 @@ void c_dive_bomber :: update() {
   {
     Serial.println("dive bomber");
 
-    x = rand() % game.m_width;
-    y = 0;
+    //pick an enemy at random
+    int idx;
+    for(uint8_t j=0; j<255; j++) {
+      idx = rand() % game.m_enemies.size();
+      if(game.m_enemies[idx].alive && game.m_enemies[idx].row==2)
+      {
+        x = game.m_enemies[idx].x;
+        y = game.m_enemies[idx].y;
+        active = true;
+        last_asteroid = game.m_frame_count;
+        game.sound_generator.noises.emplace_back(2000, 4, 16, 1000, 1);
+        break;
+      } 
+    }
 
-    active = true;
-    last_asteroid = game.m_frame_count;
-    game.sound_generator.noises.emplace_back(2000, 4, 16, 1000, 1);
   }
   y += 6;
-  x = game.m_width/2 + 50*sin(3*2*M_PI*y/game.m_height);
+  x = game.m_width/2 + 20*sin(3*2*M_PI*y/game.m_height);
   if (y < 0 || y > game.m_height) active = false;
 
 }
