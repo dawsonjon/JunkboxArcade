@@ -35,7 +35,7 @@ void c_asteroid :: update() {
 
 void c_asteroid :: draw() {
     if (active) {
-      game.m_frame_buffer.draw_image(x, y, 16, 16, fireball);
+      game.m_frame_buffer.draw_image(x, y, 16, 16, game.m_frame_count&0x8?(uint16_t*)fireball:(uint16_t*)fireball1);
     }
 }
 
@@ -69,7 +69,7 @@ void c_guardian :: update() {
 
 void c_guardian :: draw() {
   if (active) {
-    game.m_frame_buffer.draw_image(x, y, 16, 16, guardian);
+    game.m_frame_buffer.draw_image(x, y, 16, 16, game.m_frame_count&0x8?(uint16_t*)guardian1:(uint16_t*)guardian2);
   } else if(explode_count) {
     const uint16_t* explosion[] = {explode2, explode2, explode1, explode1};
     game.m_frame_buffer.draw_image(x, y, 16, 12, explosion[explode_count-1]);
@@ -93,7 +93,7 @@ game(game)
 
 void c_dive_bomber :: update() {
 
-  if(!active && game.m_frame_count - last_asteroid > 10*5)
+  if(!active && game.m_frame_count - last_asteroid > game.m_dive_bomber_interval)
   {
     Serial.println("dive bomber");
 
@@ -113,15 +113,23 @@ void c_dive_bomber :: update() {
     }
 
   }
-  y += 6;
+  y += game.m_dive_bomber_speed;
   x = game.m_width/2 + 20*sin(3*2*M_PI*y/game.m_height);
   if (y < 0 || y > game.m_height) active = false;
 
 }
 
+void c_dive_bomber :: explode()
+{
+  explode_count = 4;
+}
+
 void c_dive_bomber :: draw() {
   if (active) {
-    game.m_frame_buffer.draw_rect(x, y, 16, 16, COLOUR_RED);
-    //game.m_frame_buffer.draw_image(x, y, 16, 16, guardian);
+    game.m_frame_buffer.draw_image(x, y, 16, 12, game.m_frame_count&0x8?(uint16_t*)spawn:(uint16_t*)spawn1);
+  } else if(explode_count) {
+    const uint16_t* explosion[] = {explode2, explode2, explode1, explode1};
+    game.m_frame_buffer.draw_image(x, y, 16, 12, explosion[explode_count-1]);
+    explode_count--;
   }
 }

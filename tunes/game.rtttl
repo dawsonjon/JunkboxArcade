@@ -1,0 +1,13 @@
+RetroGameTheme:d=16,o=5,b=180:
+# Intro Arpeggio / Chords
+c,e,g,e,c,e,g,e, a,c6,e6,c6,a,c6,e6,c6, f,a,c6,a,f,a,c6,a, g,b,d6,b,g,b,d6,b,
+# Melody Part 1
+g6, g6, a6, g6, f6, e6, d6, e6, f6, g6, a6, g6, f6, e6, d6, c6,
+# Bass / Arpeggio Repeat
+c,e,g,e,c,e,g,e, a,c6,e6,c6,a,c6,e6,c6, f,a,c6,a,f,a,c6,a, g,b,d6,b,g,b,d6,b,
+# Melody Part 2 (higher register)
+c7, d7, e7, d7, c7, b6, a6, g6, a6, b6, c7, d7, c7, b6, a6, g6,
+# Build / Tension (arpeggio faster)
+c,e,g,e,c,e,g,e, a,c6,e6,c6,a,c6,e6,c6, f,a,c6,a,f,a,c6,a, g,b,d6,b,g,b,d6,b,
+# Melody Finale
+g6, a6, g6, f6, e6, d6, e6, f6, g6, a6, g6, f6, e6, d6, c6, c6

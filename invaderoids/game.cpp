@@ -12,6 +12,7 @@
 #include "font_16x12.h"
 #include "ili934x.h"
 
+uint16_t colours[10] = {COLOUR_MAROON, COLOUR_RED, COLOUR_ORANGE, COLOUR_YELLOW, COLOUR_GREEN, COLOUR_LIME, COLOUR_AQUA, COLOUR_BLUE, COLOUR_NAVY, COLOUR_PURPLE};
 
 int c_game :: count_enemies_alive() {
     int c = 0;
@@ -26,7 +27,7 @@ uint16_t c_game :: gray_color(int brightness) {
 void c_game :: init_stars() {
   m_stars.clear();
   for (int i = 0; i < m_num_stars; i++) {
-      m_star s;
+      s_star s;
       s.x = rand() % m_width;
       s.y = rand() % m_height;
       s.speed = 1 + (rand() % 3);  // parallax
@@ -83,7 +84,7 @@ void c_game :: enemy_fire() {
     m_enemies[idx].x + ENEMY_WIDTH / 2,
     m_enemies[idx].y + ENEMY_HEIGHT,
     +4,   // moves downward
-    COLOUR_RED
+    COLOUR_ORANGE
   );
 
   sound_generator.tones.emplace_back(200, 200, 1000, 600, square_wave, 2);
@@ -152,11 +153,38 @@ void c_game :: move_enemies() {
 
 }
 
+void c_game :: insert_high_score(std::string name, int score, int level) {
+    m_scores.push_back({name, score, level});
+
+    // Sort descending by score, tie-breaker: higher level first
+    std::sort(m_scores.begin(), m_scores.end(),
+              [](const s_score &a, const s_score &b) {
+                  if (a.score != b.score)
+                      return a.score > b.score;
+                  return a.level > b.level;
+              });
+
+    // Keep only top 10
+    if (m_scores.size() > 10) {
+        m_scores.resize(10);
+    }
+}
+
 void c_game :: run() {
 
   c_track next_jingle(sound_generator, Next, sizeof(Next)/sizeof(note_t), sin_wave, 2);
   c_track start_jingle(sound_generator, Start, sizeof(Start)/sizeof(note_t), sin_wave, 2);
   c_track killed_jingle(sound_generator, Killed, sizeof(Killed)/sizeof(note_t), sin_wave, 2);
+
+  insert_high_score("Unknown", 1000, 9);
+  insert_high_score("Unknown", 2000, 9);
+  insert_high_score("Unknown", 3000, 9);
+  insert_high_score("Unknown", 4000, 9);
+  insert_high_score("Unknown", 5000, 9);
+  insert_high_score("Unknown", 6000, 9);
+  insert_high_score("Unknown", 7000, 9);
+  insert_high_score("Unknown", 8000, 9);
+  insert_high_score("Unknown", 9000, 9);
 
   uint8_t fire_repeat = 0;
 
@@ -164,6 +192,7 @@ void c_game :: run() {
   {
     setup_game();
     splash_screen();  
+    splash_screen2();  
     start_jingle.play();
     
     do {
@@ -216,6 +245,7 @@ void c_game :: run() {
 
     } while(!is_game_over());
     game_over_screen();
+    high_score_screen();
   }
 }
 
@@ -244,6 +274,19 @@ void c_game :: collision_detection(c_track &killed_jingle)
           b.y >= guardian.y && b.y <= guardian.y + ENEMY_HEIGHT) {
           guardian.active = false;
           guardian.explode();
+          sound_generator.tones.emplace_back(100, 110, 1000, 200, square_wave, 2);
+          sound_generator.noises.emplace_back(1000, 4, 16, 500, 2);  
+      }
+  }
+
+  // Player bullet hitting dive bomber
+  for (auto &b : m_player_bullets) {
+      if (b.active && dive_bomber.active &&
+          b.x >= dive_bomber.x && b.x <= dive_bomber.x + ENEMY_WIDTH &&
+          b.y >= dive_bomber.y && b.y <= dive_bomber.y + ENEMY_HEIGHT) {
+          dive_bomber.active = false;
+          dive_bomber.explode();
+          m_total_score += 50;
           sound_generator.tones.emplace_back(100, 110, 1000, 200, square_wave, 2);
           sound_generator.noises.emplace_back(1000, 4, 16, 500, 2);  
       }
@@ -287,6 +330,18 @@ void c_game :: collision_detection(c_track &killed_jingle)
       killed_jingle.play();
   }
 
+  // Asteroid hitting player
+  if (dive_bomber.active &&
+      dive_bomber.x >= m_player.x && dive_bomber.x <= m_player.x + PLAYER_WIDTH &&
+      dive_bomber.y >= m_player.y && dive_bomber.y <= m_player.y + PLAYER_HEIGHT) {
+      dive_bomber.active = false;
+      m_player_lives--;
+      m_player.explode();
+      sound_generator.tones.emplace_back(100, 110, 1000, 200, square_wave, 2);
+      sound_generator.noises.emplace_back(1000, 4, 16, 500, 2);
+      killed_jingle.play();
+  }
+
   // Guardian hitting player
   if (guardian.active &&
       guardian.x >= m_player.x && guardian.x <= m_player.x + PLAYER_WIDTH &&
@@ -315,7 +370,7 @@ void c_game :: update_status()
   //display score
   char buffer[20];
   snprintf(buffer, 20, "%05u LEVEL %2u", m_total_score, m_level);
-  m_frame_buffer.draw_string(5, 5, font_16x12, buffer, COLOUR_CYAN);
+  m_frame_buffer.draw_string(5, 5, font_16x12, buffer, colours[(m_level-1)%10]);
   
   //display lives
   for(uint8_t idx=0; idx<m_player_lives; ++idx)
@@ -332,51 +387,71 @@ void c_game :: set_difficulty()
       m_enemy_rate_of_fire = 60;
       m_asteroid_interval = 20*30;
       m_asteroid_speed = 2;
+      m_dive_bomber_interval = 20*25;
+      m_dive_bomber_speed = 2;
       break;
     case 1: 
       m_enemy_rate_of_fire = 50;
       m_asteroid_interval = 20*20;
       m_asteroid_speed = 3;
+      m_dive_bomber_interval = 20*24;
+      m_dive_bomber_speed = 3;
       break;
     case 2: 
       m_enemy_rate_of_fire = 40;
       m_asteroid_interval = 20*15;
       m_asteroid_speed = 4;
+      m_dive_bomber_interval = 20*23;
+      m_dive_bomber_speed = 4;
       break;
     case 3: 
       m_enemy_rate_of_fire = 30;
       m_asteroid_interval = 20*10;
       m_asteroid_speed = 5;
+      m_dive_bomber_interval = 20*22;
+      m_dive_bomber_speed = 5;
       break;
     case 4: 
       m_enemy_rate_of_fire = 20;
       m_asteroid_interval = 20*5;
       m_asteroid_speed = 6;
+      m_dive_bomber_interval = 20*13;
+      m_dive_bomber_speed = 5;
       break;
     case 5: 
       m_enemy_rate_of_fire = 10;
       m_asteroid_interval = 20*4;
       m_asteroid_speed = 7;
+      m_dive_bomber_interval = 20*12;
+      m_dive_bomber_speed = 6;
       break;
     case 6: 
       m_enemy_rate_of_fire = 5;
       m_asteroid_interval = 20*3;
       m_asteroid_speed = 8;
+      m_dive_bomber_interval = 20*11;
+      m_dive_bomber_speed = 7;
       break;
     case 7: 
       m_enemy_rate_of_fire = 3;
       m_asteroid_interval = 20*3;
       m_asteroid_speed = 9;
+      m_dive_bomber_interval = 20*3;
+      m_dive_bomber_speed = 8;
       break;
     case 8: 
-      m_enemy_rate_of_fire = 2;
+      m_enemy_rate_of_fire = 3;
       m_asteroid_interval = 20*3;
       m_asteroid_speed = 10;
+      m_dive_bomber_interval = 20*3;
+      m_dive_bomber_speed = 8;
       break;
     case 9: 
-      m_enemy_rate_of_fire = 1;
+      m_enemy_rate_of_fire = 3;
       m_asteroid_interval = 20*3;
-       m_asteroid_speed = 11;
+      m_asteroid_speed = 11;
+      m_dive_bomber_interval = 20*3;
+      m_dive_bomber_speed = 9;
       break;
   }
 }
@@ -384,7 +459,7 @@ void c_game :: set_difficulty()
 void c_game :: next_level(c_track &next_jingle)
 {
   
-  if(m_tranche == 3) {
+  if(m_tranche == 5) {
     m_level++;
     m_tranche = 1;
     set_difficulty();
@@ -423,7 +498,7 @@ bool c_game :: is_game_over()
 void c_game :: game_over_screen()
 {
   c_track backing(sound_generator, RetroGameTheme, sizeof(RetroGameTheme)/sizeof(note_t), square_wave, 3);
-  c_track bass(sound_generator, RetroBass, sizeof(RetroBass)/sizeof(note_t), square_wave, 3);
+   c_track bass(sound_generator, RetroBass, sizeof(RetroBass)/sizeof(note_t), square_wave, 3);
   backing.repeat();
   //bass.repeat();
   while (!(m_fire_button.is_pressed() || m_fire_button.is_pressed()))
@@ -434,12 +509,64 @@ void c_game :: game_over_screen()
     m_frame_buffer.clear(COLOUR_BLACK);
     update_stars();
     draw_stars();
+
+    if (!m_scores.empty() && m_total_score > m_scores.front().score) {
+      // newScore is higher than the current top score
+      m_frame_buffer.draw_string(90, 6, font_16x12, "Top Score!!!", COLOUR_NAVY);
+      m_frame_buffer.draw_string(88, 4, font_16x12, "Top Score!!!", COLOUR_BLUE);
+    }
+
+    else if (m_scores.size() < 10 || m_total_score > m_scores.back().score) {
+      // newScore belongs in the top 10
+      m_frame_buffer.draw_string(90, 6, font_16x12, "High Score!!", COLOUR_NAVY);
+      m_frame_buffer.draw_string(88, 4, font_16x12, "High Score!!", COLOUR_BLUE);
+
+    }
+
+
     m_frame_buffer.draw_image((m_width-image_width)/2, (m_height-image_height)/2, image_width, image_height, game_over);
     backing.run();
     bass.run();
     sound_generator.run();
     m_display->writeImage(0, 0, m_width, m_height, m_buffer);
     Serial.println(millis()-t0);
+  }
+}
+
+void c_game :: high_score_screen()
+{
+
+  insert_high_score("Player 1", m_total_score, m_level);
+
+
+
+  c_track backing(sound_generator, RetroGameTheme, sizeof(RetroGameTheme)/sizeof(note_t), square_wave, 3);
+  c_track bass(sound_generator, RetroBass, sizeof(RetroBass)/sizeof(note_t), square_wave, 3);
+  backing.repeat();
+  //bass.repeat();
+  while (!(m_fire_button.is_pressed() || m_fire_button.is_pressed()))
+  {
+    const uint16_t image_width = 150;
+    const uint16_t image_height = 100;
+    m_frame_buffer.clear(COLOUR_BLACK);
+    update_stars();
+    draw_stars();
+    m_frame_buffer.draw_string(94, 0, font_16x12, "High Scores", COLOUR_CYAN);
+
+    uint16_t x = 30;
+    uint8_t idx=0;
+    for (const auto &entry : m_scores) {
+      char buffer[27];
+      snprintf(buffer, 27, "%-10s %5u level %2u\n", entry.name.c_str(), entry.score, entry.level);
+      m_frame_buffer.draw_string(8, x, font_16x12, buffer, colours[idx]);
+      x+=20;
+      idx++;
+    }
+
+    backing.run();
+    //bass.run();
+    sound_generator.run();
+    m_display->writeImage(0, 0, m_width, m_height, m_buffer);
   }
 }
 
@@ -459,6 +586,49 @@ void c_game :: splash_screen()
     m_frame_buffer.draw_string(5, m_height-15, font_8x5, "Copyright (C) Jonathan Dawson 2025", COLOUR_WHITE, 128);
     m_frame_buffer.draw_string(5, m_height-25, font_8x5, "101things.readthedocs.io", COLOUR_WHITE, 128);
     m_frame_buffer.draw_image((m_width-image_width)/2, (m_height-image_height)/2, image_width, image_height, splash);
+    backing.run();
+    //bass.run();
+    sound_generator.run();
+    m_display->writeImage(0, 0, m_width, m_height, m_buffer);
+  }
+}
+
+void c_game :: splash_screen2()
+{
+  c_track backing(sound_generator, RetroGameTheme, sizeof(RetroGameTheme)/sizeof(note_t), square_wave, 3);
+  c_track bass(sound_generator, RetroBass, sizeof(RetroBass)/sizeof(note_t), square_wave, 3);
+  backing.repeat();
+  //bass.repeat();
+  uint8_t frame = 0;
+  while (!(m_fire_button.is_pressed() || m_fire_button.is_pressed()))
+  {
+    const uint16_t image_width = 320;
+    const uint16_t image_height = 72;
+    m_frame_buffer.clear(COLOUR_BLACK);
+    update_stars();
+    draw_stars();
+
+    uint16_t x = 20;
+    uint16_t step = 35;
+    m_frame_buffer.draw_image(m_width/4, x, 16, 12, frame&0x8?(uint16_t*)spawn:(uint16_t*)spawn1);
+    m_frame_buffer.draw_string(m_width/2, x, font_16x12, "= 50", colours[0]);
+    x+=step;
+    m_frame_buffer.draw_image(m_width/4, x, 16, 12, frame&0x8?(uint16_t*)alien1:(uint16_t*)alien2);
+    m_frame_buffer.draw_string(m_width/2, x, font_16x12, "= 30", colours[1]);
+    x+=step;
+    m_frame_buffer.draw_image(m_width/4, x, 16, 12, frame&0x8?(uint16_t*)alien3:(uint16_t*)alien4);
+    m_frame_buffer.draw_string(m_width/2, x, font_16x12, "= 20", colours[2]);
+    x+=step;
+    m_frame_buffer.draw_image(m_width/4, x, 16, 12, frame&0x8?(uint16_t*)alien5:(uint16_t*)alien6);
+    m_frame_buffer.draw_string(m_width/2, x, font_16x12, "= 10", colours[3]);
+    x+=step;
+    m_frame_buffer.draw_image(m_width/4, x, 16, 16, frame&0x8?(uint16_t*)fireball:(uint16_t*)fireball1);
+    m_frame_buffer.draw_string(m_width/2, x, font_16x12, "= ??", colours[4]);
+    x+=step;
+    m_frame_buffer.draw_image(m_width/4, x, 16, 16, frame&0x8?(uint16_t*)guardian1:(uint16_t*)guardian2);
+    m_frame_buffer.draw_string(m_width/2, x, font_16x12, "= ??", colours[5]);
+    frame++;
+
     backing.run();
     //bass.run();
     sound_generator.run();

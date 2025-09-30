@@ -1,4 +1,6 @@
 #include <cstdint>
+extern const uint16_t spawn[];
+extern const uint16_t spawn1[];
 extern const uint16_t alien1[];
 extern const uint16_t alien2[];
 extern const uint16_t alien3[];
@@ -11,4 +13,6 @@ extern const uint16_t player_sprite[];
 extern const uint16_t game_over[];
 extern const uint16_t splash[];
 extern const uint16_t fireball[];
-extern const uint16_t guardian[];
+extern const uint16_t fireball1[];
+extern const uint16_t guardian1[];
+extern const uint16_t guardian2[];

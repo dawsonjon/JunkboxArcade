@@ -3,6 +3,7 @@
 
 #include <cstdint>
 #include <vector>
+#include <deque>
 #include "PWMAudio.h"
 
 static const uint8_t sin_wave = 0;
@@ -73,7 +74,7 @@ class c_sound_generator
 
   public:
 
-  std::vector<c_tone> tones;
+  std::deque<c_tone> tones;
   std::vector<c_noise> noises;
 
   //call this at least every 50ms. will block until next 50ms boundary

@@ -15,7 +15,6 @@ class c_enemy
     bool alive;
     int row;
     absolute_time_t lastAnimation;
-    bool animToggle = false;
     uint16_t score;
     c_game &game;
     uint8_t explode_count = 0;

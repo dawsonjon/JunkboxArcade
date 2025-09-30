@@ -18,6 +18,6 @@ void c_bullet :: update() {
 
 void c_bullet :: draw() {
     if (active) {
-        game.m_frame_buffer.fill_rect(x, y, 1, 4, color);
+        game.m_frame_buffer.fill_rect(x, y, 2, 4, color);
     }
 }

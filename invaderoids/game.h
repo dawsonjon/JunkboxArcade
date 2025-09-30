@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <vector>
 #include <algorithm>
+#include <string>
 //#include <Arduino.h>
 
 #include "player.h"
@@ -24,11 +25,17 @@
 #define ENEMY_HEIGHT  12
 
 
-struct m_star {
+struct s_star {
     int x, y;
     int speed;      // for parallax
     uint16_t color; // current color
     int baseBright; // baseline brightness level
+};
+
+struct s_score {
+    std::string name;
+    int score;
+    int level;
 };
 
 class c_game {
@@ -75,11 +82,15 @@ class c_game {
   uint32_t m_tranche;
   uint32_t m_asteroid_interval;
   uint32_t m_asteroid_speed;
+  uint32_t m_dive_bomber_interval;
+  uint32_t m_dive_bomber_speed;
 
   uint32_t m_enemy_rate_of_fire;
 
-  std::vector<m_star> m_stars;
+  std::vector<s_star> m_stars;
   int m_num_stars = 40;
+
+  std::vector<s_score> m_scores;
 
   uint32_t m_frame_count = 0;
 
@@ -93,6 +104,8 @@ class c_game {
   void move_enemies();
   bool is_game_over();
   void splash_screen();
+  void splash_screen2();
+  void high_score_screen();
   void game_over_screen();
   void next_level(c_track &next_jingle);
   void update_status();
@@ -100,6 +113,8 @@ class c_game {
   void collision_detection(c_track &klled_jingle);
   void pause();
   void set_difficulty();
+  void insert_high_score(std::string name, int score, int level);
+
   
   public:
   c_game(c_frame_buffer &frame_buffer, ILI934X *display, uint16_t * buffer, uint16_t width, uint16_t height, uint32_t cpu_freq);

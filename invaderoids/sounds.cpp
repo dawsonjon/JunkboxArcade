@@ -89,6 +89,11 @@ bool c_tone :: is_alive()
 //call this at least every 50ms. will block until next 50ms boundary
 void c_sound_generator :: run()
 {
+
+  while(tones.size() > 4) {
+      tones.pop_front();
+  }
+
   for(uint16_t idx = 0; idx<audio_buffer_length; ++idx)
   {
 

@@ -18,23 +18,18 @@ void c_enemy :: draw()
 {
   if (alive) {
     
-    if (absolute_time_diff_us(lastAnimation, get_absolute_time()) > 200000) 
-    {
-        animToggle = !animToggle;
-        lastAnimation = get_absolute_time();
-    }
     switch(row%3)
     {
       case 0:
-      game.m_frame_buffer.draw_image(x, y, 16, 12, animToggle?(uint16_t*)alien1:(uint16_t*)alien2);
+      game.m_frame_buffer.draw_image(x, y, 16, 12, game.m_frame_count&0x8?(uint16_t*)alien1:(uint16_t*)alien2);
       break;
 
       case 1:
-      game.m_frame_buffer.draw_image(x, y, 16, 12, animToggle?(uint16_t*)alien3:(uint16_t*)alien4);
+      game.m_frame_buffer.draw_image(x, y, 16, 12, game.m_frame_count&0x8?(uint16_t*)alien3:(uint16_t*)alien4);
       break;
 
       case 2:
-      game.m_frame_buffer.draw_image(x, y, 16, 12, animToggle?(uint16_t*)alien5:(uint16_t*)alien6);
+      game.m_frame_buffer.draw_image(x, y, 16, 12, game.m_frame_count&0x8?(uint16_t*)alien5:(uint16_t*)alien6);
       break;
     }
   
