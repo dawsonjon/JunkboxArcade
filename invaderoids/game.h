@@ -33,7 +33,7 @@ struct s_star {
 };
 
 struct s_score {
-    std::string name;
+    char name[11]; //10 chars + terminator
     int score;
     int level;
 };
@@ -113,7 +113,9 @@ class c_game {
   void collision_detection(c_track &klled_jingle);
   void pause();
   void set_difficulty();
-  void insert_high_score(std::string name, int score, int level);
+  void insert_high_score(const char name[], int score, int level);
+  void save_scores();
+  void load_scores();
 
   
   public:

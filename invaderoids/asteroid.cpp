@@ -4,8 +4,6 @@
 
 #include <cmath>
 
-#include "Arduino.h"
-
 c_asteroid :: c_asteroid(c_game &game):
 game(game) 
 {
@@ -95,7 +93,6 @@ void c_dive_bomber :: update() {
 
   if(!active && game.m_frame_count - last_asteroid > game.m_dive_bomber_interval)
   {
-    Serial.println("dive bomber");
 
     //pick an enemy at random
     int idx;

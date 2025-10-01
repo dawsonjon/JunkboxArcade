@@ -1,5 +1,6 @@
 #include <cstdio>
 #include <Arduino.h>
+#include <EEPROM.h>
 
 #include "game.h"
 #include "player.h"
@@ -153,8 +154,13 @@ void c_game :: move_enemies() {
 
 }
 
-void c_game :: insert_high_score(std::string name, int score, int level) {
-    m_scores.push_back({name, score, level});
+void c_game :: insert_high_score(const char name[], int score, int level) {
+    s_score score_struct;
+    score_struct.level = level;
+    score_struct.score = score;
+    strncpy(score_struct.name, name, 10);
+    
+    m_scores.push_back(score_struct);
 
     // Sort descending by score, tie-breaker: higher level first
     std::sort(m_scores.begin(), m_scores.end(),
@@ -168,23 +174,18 @@ void c_game :: insert_high_score(std::string name, int score, int level) {
     if (m_scores.size() > 10) {
         m_scores.resize(10);
     }
+
+    save_scores();
 }
 
 void c_game :: run() {
 
+  EEPROM.begin(512);
+  load_scores();
+
   c_track next_jingle(sound_generator, Next, sizeof(Next)/sizeof(note_t), sin_wave, 2);
   c_track start_jingle(sound_generator, Start, sizeof(Start)/sizeof(note_t), sin_wave, 2);
   c_track killed_jingle(sound_generator, Killed, sizeof(Killed)/sizeof(note_t), sin_wave, 2);
-
-  insert_high_score("Unknown", 1000, 9);
-  insert_high_score("Unknown", 2000, 9);
-  insert_high_score("Unknown", 3000, 9);
-  insert_high_score("Unknown", 4000, 9);
-  insert_high_score("Unknown", 5000, 9);
-  insert_high_score("Unknown", 6000, 9);
-  insert_high_score("Unknown", 7000, 9);
-  insert_high_score("Unknown", 8000, 9);
-  insert_high_score("Unknown", 9000, 9);
 
   uint8_t fire_repeat = 0;
 
@@ -239,8 +240,8 @@ void c_game :: run() {
       next_jingle.run();
       sound_generator.run();
 
-      Serial.print("refresh: ");
-      Serial.println(millis()-t0);
+      //Serial.print("refresh: ");
+      //Serial.println(millis()-t0);
       m_frame_count++;
 
     } while(!is_game_over());
@@ -529,7 +530,7 @@ void c_game :: game_over_screen()
     bass.run();
     sound_generator.run();
     m_display->writeImage(0, 0, m_width, m_height, m_buffer);
-    Serial.println(millis()-t0);
+    //erial.println(millis()-t0);
   }
 }
 
@@ -557,7 +558,7 @@ void c_game :: high_score_screen()
     uint8_t idx=0;
     for (const auto &entry : m_scores) {
       char buffer[27];
-      snprintf(buffer, 27, "%-10s %5u level %2u\n", entry.name.c_str(), entry.score, entry.level);
+      snprintf(buffer, 27, "%-10s %5u level %2u\n", entry.name, entry.score, entry.level);
       m_frame_buffer.draw_string(8, x, font_16x12, buffer, colours[idx]);
       x+=20;
       idx++;
@@ -662,9 +663,56 @@ m_right_button(21),
 m_left_button(22),
 asteroid(*this),
 guardian(*this),
-dive_bomber(*this)
+dive_bomber(*this),
+m_scores(10)
 {
   m_display = display;
   m_buffer = buffer;
 }
-  
+
+
+ // Write vector to EEPROM
+void c_game::save_scores() {
+  //save settings to EEPROM
+  uint32_t address = 4;
+  for(uint8_t idx=0; idx<10; idx++)
+  {
+    EEPROM.put(address, m_scores[idx]);
+    address += sizeof(s_score);
+  }
+  uint32_t scores_stored = 0;
+  EEPROM.get(0, scores_stored);
+  if(scores_stored != 124) EEPROM.put(0, 124);
+  EEPROM.commit();
+
+}
+
+// Read vector from EEPROM
+void c_game::load_scores() {
+  //read settings from EEPROM
+  uint32_t scores_stored = 0;
+  EEPROM.get(0, scores_stored);
+  if(scores_stored == 124){
+    Serial.println("scores found loading");
+    uint32_t address = 4;
+    for(uint8_t idx=0; idx<10; idx++)
+    {
+      EEPROM.get(address, m_scores[idx]);
+      address += sizeof(s_score);
+    }
+  }
+  //default values
+  else
+  {
+    Serial.println("no scores found using defaults");
+    m_scores[0] = {"Unknown", 1000, 9};
+    m_scores[1] = {"Unknown", 2000, 9};
+    m_scores[2] = {"Unknown", 3000, 9};
+    m_scores[3] = {"Unknown", 4000, 9};
+    m_scores[4] = {"Unknown", 5000, 9};
+    m_scores[5] = {"Unknown", 6000, 9};
+    m_scores[6] = {"Unknown", 7000, 9};
+    m_scores[7] = {"Unknown", 8000, 9};
+    m_scores[8] = {"Unknown", 9000, 9};
+  }
+} 
