@@ -3,10 +3,10 @@
 
 #include <cstdint>
 
-class button
+class c_button
 {
   public:
-  button(uint8_t gpio_num);
+  c_button(uint8_t gpio_num);
   bool is_pressed();
   bool is_held();
   public:

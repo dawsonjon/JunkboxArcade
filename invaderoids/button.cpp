@@ -3,7 +3,7 @@
 
 #include <cstdio>
 
-button :: button(uint8_t gpio_num):gpio_num(gpio_num)
+c_button :: c_button(uint8_t gpio_num):gpio_num(gpio_num)
 {
     button_state = up;
     time_pressed = 0;
@@ -12,7 +12,7 @@ button :: button(uint8_t gpio_num):gpio_num(gpio_num)
     gpio_pull_up(gpio_num);
 }
 
-void button :: update_state()
+void c_button :: update_state()
 {
   if(button_state == up)
   {
@@ -53,13 +53,13 @@ void button :: update_state()
   }
 }
 
-bool button :: is_pressed()
+bool c_button :: is_pressed()
 {
   update_state();
   return button_state == pressed;
 }
 
-bool button :: is_held()
+bool c_button :: is_held()
 {
   update_state();
   return button_state == held;

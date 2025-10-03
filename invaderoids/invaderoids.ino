@@ -9,6 +9,8 @@
 
 
 
+
+
 #include "tunes.h"
 
 #include <vector>
@@ -69,7 +71,7 @@ ILI934X *display;
 
 void setup() {
   Serial.begin(115200);
-  while(!Serial){}
+  //while(!Serial){}
   configure_display();
   Serial.println("Pico Planetarium (C) Jonathan P Dawson 2025");
   Serial.println("github: https://github.com/dawsonjon/101Things");

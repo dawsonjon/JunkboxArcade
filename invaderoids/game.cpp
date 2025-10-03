@@ -13,7 +13,7 @@
 #include "font_16x12.h"
 #include "ili934x.h"
 
-uint16_t colours[10] = {COLOUR_MAROON, COLOUR_RED, COLOUR_ORANGE, COLOUR_YELLOW, COLOUR_GREEN, COLOUR_LIME, COLOUR_AQUA, COLOUR_BLUE, COLOUR_NAVY, COLOUR_PURPLE};
+static uint16_t colours[10] = {COLOUR_MAROON, COLOUR_RED, COLOUR_ORANGE, COLOUR_YELLOW, COLOUR_GREEN, COLOUR_LIME, COLOUR_AQUA, COLOUR_BLUE, COLOUR_NAVY, COLOUR_PURPLE};
 
 int c_game :: count_enemies_alive() {
     int c = 0;
@@ -180,6 +180,11 @@ void c_game :: insert_high_score(const char name[], int score, int level) {
 
 void c_game :: run() {
 
+
+  //char s[20];
+ //c_button* buttons[] = {&m_left_button, &m_right_button, &m_pause_button, &m_fire_button};
+  //text_entry(s, 20, buttons, m_display);
+
   EEPROM.begin(512);
   load_scores();
 
@@ -193,7 +198,8 @@ void c_game :: run() {
   {
     setup_game();
     splash_screen();  
-    splash_screen2();  
+    splash_screen2();
+    choose_player();  
     start_jingle.play();
     
     do {
@@ -537,9 +543,7 @@ void c_game :: game_over_screen()
 void c_game :: high_score_screen()
 {
 
-  insert_high_score("Player 1", m_total_score, m_level);
-
-
+  insert_high_score(m_players[m_player_idx], m_total_score, m_level);
 
   c_track backing(sound_generator, RetroGameTheme, sizeof(RetroGameTheme)/sizeof(note_t), square_wave, 3);
   c_track bass(sound_generator, RetroBass, sizeof(RetroBass)/sizeof(note_t), square_wave, 3);
@@ -639,15 +643,16 @@ void c_game :: splash_screen2()
 
 void c_game :: pause()
 {
+  const uint16_t text_width = 6 * 12;
+  const uint16_t text_height = 12;
+  const uint16_t box_width = text_width + 20;
+  const uint16_t box_height = 20;
+  m_frame_buffer.fill_rect((m_width - box_width)/2, (m_height-box_height)/2, box_width, box_height, COLOUR_YELLOW, 64);
+  m_frame_buffer.draw_string((m_width - text_width)/2, (m_height-text_height)/2, font_16x12, "PAUSED", COLOUR_PURPLE);
+  m_display->writeImage(0, 0, m_width, m_height, m_buffer);
   while (!m_pause_button.is_pressed())
   {
-    const uint16_t text_width = 6 * 12;
-    const uint16_t text_height = 12;
-    const uint16_t box_width = text_width + 20;
-    const uint16_t box_height = 20;
-    m_frame_buffer.fill_rect((m_width - box_width)/2, (m_height-box_height)/2, box_width, box_height, COLOUR_YELLOW, 16);
-    m_frame_buffer.draw_string((m_width - text_width)/2, (m_height-text_height)/2, font_16x12, "PAUSED", COLOUR_PURPLE);
-    m_display->writeImage(0, 0, m_width, m_height, m_buffer);
+
   }
 }
 
@@ -664,10 +669,22 @@ m_left_button(22),
 asteroid(*this),
 guardian(*this),
 dive_bomber(*this),
-m_scores(10)
+m_scores(10),
+m_player_idx(0),
+m_players{0}
 {
   m_display = display;
   m_buffer = buffer;
+  strncpy(m_players[0], "PLAYER 1", 10);
+  strncpy(m_players[1], "PLAYER 1", 10);
+  strncpy(m_players[2], "PLAYER 1", 10);
+  strncpy(m_players[3], "PLAYER 1", 10);
+  strncpy(m_players[4], "PLAYER 1", 10);
+  strncpy(m_players[5], "PLAYER 1", 10);
+  strncpy(m_players[6], "PLAYER 1", 10);
+  strncpy(m_players[7], "PLAYER 1", 10);
+  strncpy(m_players[8], "PLAYER 1", 10);
+  strncpy(m_players[9], "PLAYER 1", 10);
 }
 
 
@@ -679,6 +696,14 @@ void c_game::save_scores() {
   {
     EEPROM.put(address, m_scores[idx]);
     address += sizeof(s_score);
+  }
+  for(uint8_t i=0; i<10; i++)
+  {
+    for(uint8_t j=0; j<10; j++)
+    {
+      EEPROM.put(address, m_players[i][j]);
+      address += sizeof(char);
+    }
   }
   uint32_t scores_stored = 0;
   EEPROM.get(0, scores_stored);
@@ -700,6 +725,14 @@ void c_game::load_scores() {
       EEPROM.get(address, m_scores[idx]);
       address += sizeof(s_score);
     }
+    for(uint8_t i=0; i<10; i++)
+    {
+      for(uint8_t j=0; j<10; j++)
+      {
+        EEPROM.get(address, m_players[i][j]);
+        address += sizeof(char);
+      }
+    }
   }
   //default values
   else
@@ -715,4 +748,182 @@ void c_game::load_scores() {
     m_scores[7] = {"Unknown", 8000, 9};
     m_scores[8] = {"Unknown", 9000, 9};
   }
-} 
+}
+
+void c_game::choose_player()
+{
+  const uint8_t num_items_on_screen = 9;
+  uint8_t offset = 0;
+
+  c_track backing(sound_generator, RetroGameTheme, sizeof(RetroGameTheme)/sizeof(note_t), square_wave, 3);
+  c_track bass(sound_generator, RetroBass, sizeof(RetroBass)/sizeof(note_t), square_wave, 3);
+  backing.repeat();
+
+  while (1)
+  {
+    m_frame_buffer.clear(COLOUR_BLACK);
+    update_stars();
+    draw_stars();
+    
+    if(m_left_button.is_pressed() && m_player_idx > 0) m_player_idx--;
+    if(m_right_button.is_pressed() && m_player_idx < m_num_players-1) m_player_idx++;
+    
+    //ok
+    if(m_fire_button.is_pressed()) return;
+
+    //edit
+    if(m_pause_button.is_pressed()) text_entry(m_players[m_player_idx], m_num_players);
+    
+    if(m_player_idx < offset) offset--;
+    if(m_player_idx > offset+num_items_on_screen-1) offset++;
+
+    for(uint8_t idx=0; idx < num_items_on_screen; ++idx)
+    {
+      const uint8_t player_item_index = idx + offset;
+      
+      if(player_item_index < m_num_players)
+      {
+        uint16_t text_width = strlen(m_players[player_item_index])*12;
+        m_frame_buffer.draw_string((m_width-text_width)/2, 32 + ((idx)*20), font_16x12, m_players[player_item_index], colours[player_item_index], 256);
+        if(m_player_idx == player_item_index) m_frame_buffer.draw_rect((m_width-text_width)/2-1, 30 + ((idx)*20), text_width+2, 17, colours[player_item_index]);
+      } 
+    }
+
+    backing.run();
+    //bass.run();
+    sound_generator.run();
+    m_display->writeImage(0, 0, m_width, m_height, m_buffer);
+
+  }
+}
+
+static char char_select[4][4][4] = {
+
+{
+{'A', 'B', 'C', 'D'},
+{'E', 'F', 'G', 'H'},
+{' ', ' ', ' ', ' '},
+{'<', '>', '#', ' '},
+},
+
+{
+{'I', 'J', 'K', 'L'},
+{'M', 'N', 'O', 'P'},
+{'Q', ' ', ' ', ' '},
+{'<', '>', '#', '!'},
+},
+
+{
+{'R', 'S', 'T', 'U'},
+{'V', 'W', 'X', 'Y'},
+{'Z', ' ', ' ', ' '},
+{'<', '>', '#', '!'},
+},
+
+{
+{'0', '1', '2', '3'},
+{'4', '5', '6', '7'},
+{'8', '9', ' ', ' '},
+{'<', '>', '#', '!'},
+}
+
+};
+
+static uint8_t get_char0(c_button *buttons[], ILI934X *display)
+{
+  display->fillRect(0, 120, 120, 320, COLOUR_BLACK);
+  for(uint8_t i=0; i<4; i++)
+  {
+    for(uint8_t j=0; j<4; j++)
+    {
+      char disp[20];
+      snprintf(disp, 20, " %c%c%c%c", char_select[i][j][0], char_select[i][j][1],char_select[i][j][2],char_select[i][j][3]);
+      display->drawString(10+i*75, 120+j*20, font_16x12, disp, COLOUR_WHITE, COLOUR_BLACK);
+    }
+  }
+
+  while(1)
+  {
+    for(uint8_t i=0; i<4; i++)
+    {
+      if(buttons[i]->is_pressed()) return i; 
+    }
+  }
+
+}
+
+static uint8_t get_char1(c_button *buttons[], ILI934X *display, uint8_t sel1)
+{
+  display->fillRect(0, 120, 120, 320, COLOUR_BLACK);
+  for(uint8_t i=0; i<4; i++)
+  {
+      char disp[20];
+      snprintf(disp, 20, " %c%c%c%c", char_select[sel1][i][0], char_select[sel1][i][1],char_select[sel1][i][2],char_select[sel1][i][3]);
+      display->drawString(10+i*75, 120, font_16x12, disp, COLOUR_WHITE, COLOUR_BLACK);
+  }
+
+  while(1)
+  {
+    for(uint8_t i=0; i<4; i++)
+    {
+      if(buttons[i]->is_pressed()) return i; 
+    }
+  }
+
+}
+
+static uint8_t get_char2(c_button *buttons[], ILI934X *display, uint8_t sel0, uint8_t sel1)
+{
+  display->fillRect(0, 120, 120, 320, COLOUR_BLACK);
+  for(uint8_t i=0; i<4; i++)
+  {
+      char disp[20];
+      snprintf(disp, 20, "%c", char_select[sel0][sel1][i]);
+      display->drawString(10+i*75, 120, font_16x12, disp, COLOUR_WHITE, COLOUR_BLACK);
+  }
+
+  while(1)
+  {
+    for(uint8_t i=0; i<4; i++)
+    {
+      if(buttons[i]->is_pressed()) return i; 
+    }
+  }
+
+}
+
+
+void c_game::text_entry(char string[], uint8_t n)
+{
+  c_button* buttons[] = {&m_left_button, &m_right_button, &m_pause_button, &m_fire_button};
+  uint8_t cursor = 0;
+  while(1)
+  {
+    m_display->clear();
+    m_display->drawRect((m_width-(n*12))/2, 20, 16, n*12, COLOUR_NAVY);
+    m_display->drawString((m_width-(n*12))/2, 20, font_16x12, string, COLOUR_WHITE, COLOUR_NAVY);
+    m_display->drawRect((m_width-(n*12))/2 + cursor*12, 20, 16, 12, COLOUR_RED);
+
+    uint8_t sel0 = get_char0(buttons, m_display);
+    uint8_t sel1 = get_char1(buttons, m_display, sel0);
+    uint8_t sel2 = get_char2(buttons, m_display, sel0, sel1);
+
+    char entry = char_select[sel0][sel1][sel2];
+
+    if(entry == '<'){
+      cursor--;
+    } else if (entry == '>'){
+      cursor++;
+    } else if (entry == '#'){
+      save_scores();
+      return;
+    } else if (entry == '!'){
+      for(uint8_t i=0; i<n; i++) string[i] = 0;
+    } else {
+      string[cursor++] = entry;
+    }
+
+    if(cursor == n) return;
+    cursor %= n;
+  }
+}

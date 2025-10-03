@@ -47,14 +47,15 @@ class c_game {
   friend class c_guardian;
   friend class c_dive_bomber;
 
-  button m_fire_button;
-  button m_pause_button; 
-  button m_right_button; 
-  button m_left_button;
+  c_button m_fire_button;
+  c_button m_pause_button; 
+  c_button m_right_button; 
+  c_button m_left_button;
 
   uint16_t m_width;
   uint16_t m_height;
   uint16_t *m_buffer;
+  uint8_t m_num_players=10;
   c_frame_buffer &m_frame_buffer;
   ILI934X *m_display;
   c_sound_generator sound_generator;
@@ -84,8 +85,10 @@ class c_game {
   uint32_t m_asteroid_speed;
   uint32_t m_dive_bomber_interval;
   uint32_t m_dive_bomber_speed;
-
   uint32_t m_enemy_rate_of_fire;
+  char m_players[10][11];
+
+  uint8_t m_player_idx;
 
   std::vector<s_star> m_stars;
   int m_num_stars = 40;
@@ -116,6 +119,8 @@ class c_game {
   void insert_high_score(const char name[], int score, int level);
   void save_scores();
   void load_scores();
+  void choose_player();
+  void text_entry(char string[], uint8_t n);
 
   
   public:
