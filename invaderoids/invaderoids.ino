@@ -1,20 +1,8 @@
-#include "frame_buffer.h"
+#include <EEPROM.h>
 #include "hardware/spi.h"
 #include "ili934x.h"
-#include "font_8x5.h"
-#include "font_16x12.h"
-#include "button.h"
-#include "images.h"
 #include "game.h"
 
-
-
-
-
-#include "tunes.h"
-
-#include <vector>
-#include <algorithm>
 
 //CONFIGURATION SECTION
 ///////////////////////////////////////////////////////////////////////////////
@@ -68,6 +56,90 @@
 
 ILI934X *display;
 
+class c_pico_game : public c_game
+{
+
+  ILI934X *m_display;
+
+  public:
+  c_pico_game(ILI934X *display, uint16_t * buffer, uint16_t width, uint16_t height, uint32_t cpu_freq) :
+    m_display(display),
+    c_game(buffer, width, height, cpu_freq)
+  {
+    EEPROM.begin(512);
+  }
+
+  private:
+
+  // Write vector to EEPROM
+  void save_scores() {
+    //save settings to EEPROM
+    uint32_t address = 4;
+    for(uint8_t idx=0; idx<10; idx++)
+    {
+      EEPROM.put(address, m_scores[idx]);
+      address += sizeof(s_score);
+    }
+    for(uint8_t i=0; i<10; i++)
+    {
+      for(uint8_t j=0; j<10; j++)
+      {
+        EEPROM.put(address, m_players[i][j]);
+        address += sizeof(char);
+      }
+    }
+    uint32_t scores_stored = 0;
+    EEPROM.get(0, scores_stored);
+    if(scores_stored != 124) EEPROM.put(0, 124);
+    EEPROM.commit();
+
+  }
+
+  // Read vector from EEPROM
+  void load_scores() {
+    //read settings from EEPROM
+    uint32_t scores_stored = 0;
+    EEPROM.get(0, scores_stored);
+    if(scores_stored == 124){
+      Serial.println("scores found loading");
+      uint32_t address = 4;
+      for(uint8_t idx=0; idx<10; idx++)
+      {
+        EEPROM.get(address, m_scores[idx]);
+        address += sizeof(s_score);
+      }
+      for(uint8_t i=0; i<10; i++)
+      {
+        for(uint8_t j=0; j<10; j++)
+        {
+          EEPROM.get(address, m_players[i][j]);
+          address += sizeof(char);
+        }
+      }
+    }
+    //default values
+    else
+    {
+      Serial.println("no scores found using defaults");
+      m_scores[0] = {"Unknown", 1000, 9};
+      m_scores[1] = {"Unknown", 2000, 9};
+      m_scores[2] = {"Unknown", 3000, 9};
+      m_scores[3] = {"Unknown", 4000, 9};
+      m_scores[4] = {"Unknown", 5000, 9};
+      m_scores[5] = {"Unknown", 6000, 9};
+      m_scores[6] = {"Unknown", 7000, 9};
+      m_scores[7] = {"Unknown", 8000, 9};
+      m_scores[8] = {"Unknown", 9000, 9};
+    }
+  }
+
+  void update_display()
+  {
+    m_display->writeImage(0, 0, m_width, m_height, m_buffer);
+  }
+
+};
+
 
 void setup() {
   Serial.begin(115200);
@@ -81,8 +153,8 @@ void setup() {
 uint16_t image[width][height];
 void loop()
 {
-  c_frame_buffer frame_buffer((uint16_t*)image, width, height);
-  c_game game(frame_buffer, display, (uint16_t*)image, width, height, rp2040.f_cpu());
+  
+  c_pico_game game(display, (uint16_t*)image, width, height, rp2040.f_cpu());
   game.run();
 
 }

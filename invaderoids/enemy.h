@@ -3,18 +3,14 @@
 
 #include <cstdint>
 
-#include "pico/stdlib.h"
-#include "pico/time.h"
 
 class c_game;
-
 class c_enemy
 {
   public:
     int x, y;
     bool alive;
     int row;
-    absolute_time_t lastAnimation;
     uint16_t score;
     c_game &game;
     uint8_t explode_count = 0;

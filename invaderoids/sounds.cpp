@@ -2,9 +2,6 @@
 #include <cmath>
 #include <algorithm>
 
-#include <Arduino.h>
-
-
 // simple pseudo-random generator (fast, no stdlib overhead)
 static uint32_t lfsr = 0xACE1u;
 static uint32_t lfsr_rand() {

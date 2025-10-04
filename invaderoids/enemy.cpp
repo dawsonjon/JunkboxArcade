@@ -10,7 +10,7 @@ game(game)
     y = startY;
     alive = true;
     row = r;
-    uint8_t scores[] ={30, 20, 10};
+    uint8_t scores[] = {30, 20, 10};
     score = scores[row%3];
 }
 

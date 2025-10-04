@@ -5,7 +5,6 @@
 #include <vector>
 #include <algorithm>
 #include <string>
-//#include <Arduino.h>
 
 #include "player.h"
 #include "bullet.h"
@@ -13,9 +12,6 @@
 #include "asteroid.h"
 #include "frame_buffer.h"
 #include "button.h"
-#include "ili934x.h"
-#include "pico/stdlib.h"
-#include "pico/time.h"
 #include "sounds.h"
 
 
@@ -40,6 +36,14 @@ struct s_score {
 
 class c_game {
 
+  protected:
+  uint16_t m_width;
+  uint16_t m_height;
+  uint16_t *m_buffer;
+  std::vector<s_score> m_scores;
+  char m_players[10][11];
+
+  private:
   friend class c_player;
   friend class c_bullet;
   friend class c_enemy;
@@ -52,12 +56,8 @@ class c_game {
   c_button m_right_button; 
   c_button m_left_button;
 
-  uint16_t m_width;
-  uint16_t m_height;
-  uint16_t *m_buffer;
   uint8_t m_num_players=10;
-  c_frame_buffer &m_frame_buffer;
-  ILI934X *m_display;
+  c_frame_buffer m_frame_buffer;
   c_sound_generator sound_generator;
 
   c_player m_player;
@@ -86,14 +86,14 @@ class c_game {
   uint32_t m_dive_bomber_interval;
   uint32_t m_dive_bomber_speed;
   uint32_t m_enemy_rate_of_fire;
-  char m_players[10][11];
+
 
   uint8_t m_player_idx;
 
   std::vector<s_star> m_stars;
   int m_num_stars = 40;
 
-  std::vector<s_score> m_scores;
+
 
   uint32_t m_frame_count = 0;
 
@@ -117,14 +117,17 @@ class c_game {
   void pause();
   void set_difficulty();
   void insert_high_score(const char name[], int score, int level);
-  void save_scores();
-  void load_scores();
   void choose_player();
   void text_entry(char string[], uint8_t n);
+  
+  //virtual functions to define hardware pecific functionality
+  virtual void update_display() = 0;
+  virtual void save_scores() = 0;
+  virtual void load_scores() = 0;
 
   
   public:
-  c_game(c_frame_buffer &frame_buffer, ILI934X *display, uint16_t * buffer, uint16_t width, uint16_t height, uint32_t cpu_freq);
+  c_game(uint16_t * buffer, uint16_t width, uint16_t height, uint32_t cpu_freq);
   void run();
 
 };
