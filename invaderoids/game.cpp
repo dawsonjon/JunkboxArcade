@@ -802,28 +802,28 @@ static char char_select[4][4][4] = {
 {
 {'A', 'B', 'C', 'D'},
 {'E', 'F', 'G', 'H'},
-{' ', ' ', ' ', ' '},
-{'<', '>', '#', ' '},
+{' ', ' ', ' ', '_'},
+{'<', '>', '#', '!'},
 },
 
 {
 {'I', 'J', 'K', 'L'},
 {'M', 'N', 'O', 'P'},
-{'Q', ' ', ' ', ' '},
+{'Q', ' ', ' ', '_'},
 {'<', '>', '#', '!'},
 },
 
 {
 {'R', 'S', 'T', 'U'},
 {'V', 'W', 'X', 'Y'},
-{'Z', ' ', ' ', ' '},
+{'Z', ' ', ' ', '_'},
 {'<', '>', '#', '!'},
 },
 
 {
 {'0', '1', '2', '3'},
 {'4', '5', '6', '7'},
-{'8', '9', ' ', ' '},
+{'8', '9', ' ', '_'},
 {'<', '>', '#', '!'},
 }
 
@@ -875,11 +875,15 @@ static uint8_t get_char1(c_button *buttons[], ILI934X *display, uint8_t sel1)
 static uint8_t get_char2(c_button *buttons[], ILI934X *display, uint8_t sel0, uint8_t sel1)
 {
   display->fillRect(0, 120, 120, 320, COLOUR_BLACK);
-  for(uint8_t i=0; i<4; i++)
-  {
+  if(sel1==3){
+    display->drawString(16, 120, font_16x12, " LEFT RIGHT ENTER CLEAR", COLOUR_WHITE, COLOUR_BLACK);
+  } else {
+    for(uint8_t i=0; i<4; i++)
+    {
       char disp[20];
       snprintf(disp, 20, "%c", char_select[sel0][sel1][i]);
       display->drawString(10+i*75, 120, font_16x12, disp, COLOUR_WHITE, COLOUR_BLACK);
+    }
   }
 
   while(1)
@@ -919,6 +923,9 @@ void c_game::text_entry(char string[], uint8_t n)
       return;
     } else if (entry == '!'){
       for(uint8_t i=0; i<n; i++) string[i] = 0;
+      cursor=0;
+    } else if (entry == '_'){
+      string[cursor++] = ' ';
     } else {
       string[cursor++] = entry;
     }
