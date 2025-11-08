@@ -13,7 +13,9 @@ void PWMAudio::begin(const uint8_t audio_pin, const uint32_t audio_sample_rate, 
 {
   // audio output pin
   gpio_set_function(audio_pin, GPIO_FUNC_PWM);
+  gpio_set_function(audio_pin+1, GPIO_FUNC_PWM);
   gpio_set_drive_strength(audio_pin, GPIO_DRIVE_STRENGTH_12MA);
+  gpio_set_drive_strength(audio_pin+1, GPIO_DRIVE_STRENGTH_12MA);
 
   // configure PWM
   const uint16_t pwm_max = 4096; // 12 bit pwm at 30517Hz
@@ -21,6 +23,7 @@ void PWMAudio::begin(const uint8_t audio_pin, const uint32_t audio_sample_rate, 
   pwm_config config = pwm_get_default_config();
   pwm_config_set_clkdiv(&config, 1.f); // 125MHz
   pwm_config_set_wrap(&config, pwm_max);
+  pwm_config_set_output_polarity(&config, true, false);
   pwm_init(audio_pwm_slice_num, &config, true);
 
   // configure DMA for audio transfers

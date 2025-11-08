@@ -1,0 +1,3 @@
+#cat /dev/ttyACM0 > screendump
+python decode_screendump.py screendump
+ffmpeg -framerate 20 -i frame%d.png -c:v libx264 -pix_fmt yuv420p output.mp4

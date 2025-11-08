@@ -11,6 +11,7 @@ class c_frame_buffer
   uint16_t *m_buffer;
 
   public:
+  void print();
   uint16_t colour565(uint8_t r, uint8_t g, uint8_t b);
   void colour_rgb(uint16_t colour_565, uint8_t &r, uint8_t &g, uint8_t &b);
   uint16_t colour_scale(uint16_t colour, uint16_t alpha=256);

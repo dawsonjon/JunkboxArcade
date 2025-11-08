@@ -229,6 +229,7 @@ void c_game :: run() {
       dive_bomber.update();
       move_enemies();
       draw();
+      //m_frame_buffer.print();
       update_display();
 
       if (!count_enemies_alive()) next_level(next_jingle);    
@@ -583,6 +584,7 @@ void c_game :: splash_screen()
     backing.run();
     //bass.run();
     sound_generator.run();
+    //m_frame_buffer.print();
     update_display();
   }
 }
@@ -626,6 +628,7 @@ void c_game :: splash_screen2()
     backing.run();
     //bass.run();
     sound_generator.run();
+    //m_frame_buffer.print();
     update_display();
   }
 }
