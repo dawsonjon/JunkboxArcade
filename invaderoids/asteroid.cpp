@@ -5,7 +5,7 @@
 #include <cmath>
 
 c_asteroid :: c_asteroid(c_game &game):
-game(game) 
+game(game)
 {
     x = 0;
     y = 0;
@@ -27,7 +27,7 @@ void c_asteroid :: update() {
   }
   y += game.m_asteroid_speed;
   x += dx;
-  if (y < 0 || y > game.m_height) active = false;
+  if (y > game.m_height) active = false;
 
 }
 
@@ -38,7 +38,7 @@ void c_asteroid :: draw() {
 }
 
 c_guardian :: c_guardian(c_game &game):
-game(game) 
+game(game)
 {
     x = 0;
     y = 0;
@@ -61,7 +61,7 @@ void c_guardian :: update() {
   }
   y += 6;
   x += dx;
-  if (y < 0 || y > game.m_height) active = false;
+  if (y > game.m_height) active = false;
 
 }
 
@@ -81,7 +81,7 @@ void c_guardian :: explode()
 }
 
 c_dive_bomber :: c_dive_bomber(c_game &game):
-game(game) 
+game(game)
 {
     x = 0;
     y = 0;
@@ -106,13 +106,13 @@ void c_dive_bomber :: update() {
         last_asteroid = game.m_frame_count;
         game.sound_generator.noises.emplace_back(2000, 4, 16, 1000, 1);
         break;
-      } 
+      }
     }
 
   }
   y += game.m_dive_bomber_speed;
   x = game.m_width/2 + 20*sin(3*2*M_PI*y/game.m_height);
-  if (y < 0 || y > game.m_height) active = false;
+  if (y > game.m_height) active = false;
 
 }
 

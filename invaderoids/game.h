@@ -30,8 +30,8 @@ struct s_star {
 
 struct s_score {
     char name[11]; //10 chars + terminator
-    int score;
-    int level;
+    uint32_t score;
+    uint32_t level;
 };
 
 class c_game {
@@ -40,8 +40,6 @@ class c_game {
   uint16_t m_width;
   uint16_t m_height;
   uint16_t *m_buffer;
-  std::vector<s_score> m_scores;
-  char m_players[10][11];
 
   private:
   friend class c_player;
@@ -51,23 +49,26 @@ class c_game {
   friend class c_guardian;
   friend class c_dive_bomber;
 
-  c_button m_fire_button;
-  c_button m_pause_button; 
-  c_button m_right_button; 
-  c_button m_left_button;
-
   uint8_t m_num_players=10;
   c_frame_buffer m_frame_buffer;
   c_sound_generator sound_generator;
 
   c_player m_player;
-  std::vector<c_bullet> m_player_bullets;
-  int m_player_lives = 3;
-
+  c_button m_fire_button;
+  c_button m_pause_button;
+  c_button m_right_button;
+  c_button m_left_button;
   c_asteroid asteroid;
   c_guardian guardian;
   c_dive_bomber dive_bomber;
+  public:
+  std::vector<s_score> m_scores;
+  uint8_t m_player_idx;
+  char m_players[10][11];
 
+  protected:
+  std::vector<c_bullet> m_player_bullets;
+  int m_player_lives = 3;
   std::vector<c_enemy> m_enemies;
   std::vector<c_bullet> m_enemy_bullets;
   int m_enemy_dir = 1;       // 1 = right, -1 = left
@@ -86,17 +87,9 @@ class c_game {
   uint32_t m_dive_bomber_interval;
   uint32_t m_dive_bomber_speed;
   uint32_t m_enemy_rate_of_fire;
-
-
-  uint8_t m_player_idx;
-
   std::vector<s_star> m_stars;
   int m_num_stars = 40;
-
-
-
   uint32_t m_frame_count = 0;
-
   int count_enemies_alive();
   uint16_t gray_color(int brightness);
   void init_stars();
@@ -119,17 +112,15 @@ class c_game {
   void insert_high_score(const char name[], int score, int level);
   void choose_player();
   void text_entry(char string[], uint8_t n);
-
   uint8_t get_char0(c_button *buttons[]);
   uint8_t get_char1(c_button *buttons[], uint8_t sel1);
   uint8_t get_char2(c_button *buttons[], uint8_t sel0, uint8_t sel1);
-  
+
   //virtual functions to define hardware pecific functionality
   virtual void update_display() = 0;
   virtual void save_scores() = 0;
   virtual void load_scores() = 0;
 
-  
   public:
   c_game(uint16_t * buffer, uint16_t width, uint16_t height, uint32_t cpu_freq);
   void run();

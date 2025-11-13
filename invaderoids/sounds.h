@@ -26,9 +26,9 @@ class c_noise
   int32_t m_alpha = 0;
   uint32_t m_sample_num = 0;
   int16_t m_x = 0;
+  uint8_t m_quantisation;
   uint8_t m_repeat;
   uint8_t m_repeat_count;
-  uint8_t m_quantisation;
   uint8_t m_amplitude = 0;
 
 
