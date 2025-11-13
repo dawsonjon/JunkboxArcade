@@ -8,27 +8,14 @@ void c_frame_buffer :: set_pixel(uint16_t x, uint16_t y, uint16_t colour, uint16
   m_buffer[y*m_width + x] = alpha_blend(old_colour, colour, alpha);
 }
 
-#include "Arduino.h"
-void c_frame_buffer :: print()
-{
-  Serial.printf("frame\n");
-  for(uint16_t x = 0; x<m_width; x++)
-  {
-    for(uint16_t y=0; y<m_height; y++)
-    {
-      Serial.printf("%u\n", m_buffer[y*m_width + x]);
-    }
-  }
-}
-
 float ipart(float x) { return floorf(x); }
 float rfpart(float x) { return 1 - (x - floorf(x)); }
 float fpart(float x) { return x - floorf(x); }
 
-void c_frame_buffer :: draw_line_antialiased(int x0, int y0, int x1, int y1, uint16_t colour, uint16_t alpha)
+void c_frame_buffer :: draw_line_antialiased(int x0, int y0, int x1, int y1, uint16_t colour, uint16_t alpha) 
 {
-    bool one_point_in_view =
-      (x0 >= 0 && x0 < m_width && y0 >= 0 && y0 < m_height) ||
+    bool one_point_in_view = 
+      (x0 >= 0 && x0 < m_width && y0 >= 0 && y0 < m_height) || 
       (x1 >= 0 && x1 < m_width && y1 >= 0 && y1 < m_height);
     if(!one_point_in_view) return;
 
@@ -47,7 +34,7 @@ void c_frame_buffer :: draw_line_antialiased(int x0, int y0, int x1, int y1, uin
     float dx = x1 - x0;
     float dy = y1 - y0;
     float gradient = (dx == 0) ? 1 : dy / dx;
-
+    
     float intery = y0 + gradient * (roundf(x0) - x0);
 
     for (int x = roundf(x0); x <= roundf(x1); x++) {
@@ -64,8 +51,8 @@ void c_frame_buffer :: draw_line_antialiased(int x0, int y0, int x1, int y1, uin
 
 void c_frame_buffer :: draw_line(int16_t x1, int16_t y1, int16_t x2, int16_t y2, uint16_t colour, uint16_t alpha)
 {
-    bool one_point_in_view =
-      (x1 >= 0 && x1 < m_width && y1 >= 0 && y1 < m_height) ||
+    bool one_point_in_view = 
+      (x1 >= 0 && x1 < m_width && y1 >= 0 && y1 < m_height) || 
       (x2 >= 0 && x2 < m_width && y2 >= 0 && y2 < m_height);
     if(!one_point_in_view) return;
 
@@ -73,7 +60,7 @@ void c_frame_buffer :: draw_line(int16_t x1, int16_t y1, int16_t x2, int16_t y2,
     int dx = abs(x2 - x1), sx = x1 < x2 ? 1 : -1;
     int dy = -abs(y2 - y1), sy = y1 < y2 ? 1 : -1;
     int err = dx + dy, e2;
-
+  
     while (1) {
         set_pixel(x1, y1, colour, alpha);
         if (x1 == x2 && y1 == y2) break;
@@ -83,7 +70,7 @@ void c_frame_buffer :: draw_line(int16_t x1, int16_t y1, int16_t x2, int16_t y2,
     }
 }
 
-void c_frame_buffer::draw_string(uint16_t x, uint16_t y, const uint8_t *font, const char *s, uint16_t fg, uint16_t alpha)
+void c_frame_buffer::draw_string(uint16_t x, uint16_t y, const uint8_t *font, const char *s, uint16_t fg, uint16_t alpha) 
 {
   const uint8_t font_width  = font[1];
   const uint8_t font_space  = font[2];
@@ -92,7 +79,7 @@ void c_frame_buffer::draw_string(uint16_t x, uint16_t y, const uint8_t *font, co
   }
 }
 
-void c_frame_buffer::draw_char(uint16_t x, uint16_t y, const uint8_t *font, char c, uint16_t fg, uint16_t alpha)
+void c_frame_buffer::draw_char(uint16_t x, uint16_t y, const uint8_t *font, char c, uint16_t fg, uint16_t alpha) 
 {
 
   const uint8_t font_height = font[0];
@@ -140,11 +127,11 @@ void c_frame_buffer::fill_circle(uint16_t xc, uint16_t yc, uint16_t radius, uint
   }
 }
 
-void c_frame_buffer :: draw_circle(uint16_t xc, uint16_t yc, uint16_t radius, uint16_t colour, uint16_t alpha)
+void c_frame_buffer :: draw_circle(uint16_t xc, uint16_t yc, uint16_t radius, uint16_t colour, uint16_t alpha) 
 {
     int16_t x = 0, y = radius;
     int16_t d = 1 - radius;
-
+    
     while (x <= y) {
         set_pixel(xc + x, yc + y, colour, alpha);
         set_pixel(xc - x, yc + y, colour, alpha);
@@ -154,7 +141,7 @@ void c_frame_buffer :: draw_circle(uint16_t xc, uint16_t yc, uint16_t radius, ui
         set_pixel(xc - y, yc + x, colour, alpha);
         set_pixel(xc + y, yc - x, colour, alpha);
         set_pixel(xc - y, yc - x, colour, alpha);
-
+        
         x++;
         if (d < 0) {
             d += 2 * x + 1;

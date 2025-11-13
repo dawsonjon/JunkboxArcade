@@ -12,6 +12,8 @@
 #include "font_16x12.h"
 #include "colours.h"
 
+#include "Arduino.h"
+
 static uint16_t colours[10] = {COLOUR_MAROON, COLOUR_RED, COLOUR_ORANGE, COLOUR_YELLOW, COLOUR_GREEN, COLOUR_LIME, COLOUR_AQUA, COLOUR_BLUE, COLOUR_NAVY, COLOUR_PURPLE};
 
 int c_game :: count_enemies_alive() {
@@ -197,6 +199,7 @@ void c_game :: run() {
     start_jingle.play();
     
     do {
+
       if(m_pause_button.is_pressed()) pause();
       m_frame_buffer.clear(COLOUR_BLACK);
 
@@ -229,7 +232,6 @@ void c_game :: run() {
       dive_bomber.update();
       move_enemies();
       draw();
-      //m_frame_buffer.print();
       update_display();
 
       if (!count_enemies_alive()) next_level(next_jingle);    
@@ -584,7 +586,6 @@ void c_game :: splash_screen()
     backing.run();
     //bass.run();
     sound_generator.run();
-    //m_frame_buffer.print();
     update_display();
   }
 }
@@ -628,7 +629,6 @@ void c_game :: splash_screen2()
     backing.run();
     //bass.run();
     sound_generator.run();
-    //m_frame_buffer.print();
     update_display();
   }
 }
@@ -758,19 +758,20 @@ static char char_select[4][4][4] = {
 
 };
 
-static uint8_t get_char0(c_button *buttons[], c_frame_buffer &frame_buffer)
+uint8_t c_game::  get_char0(c_button *buttons[])
 {
-  frame_buffer.fill_rect(0, 120, 120, 320, COLOUR_BLACK);
+
+  m_frame_buffer.fill_rect(0, 120, 320, 120, COLOUR_BLACK);
   for(uint8_t i=0; i<4; i++)
   {
     for(uint8_t j=0; j<4; j++)
     {
       char disp[20];
       snprintf(disp, 20, " %c%c%c%c", char_select[i][j][0], char_select[i][j][1],char_select[i][j][2],char_select[i][j][3]);
-      frame_buffer.draw_string(10+i*75, 120+j*20, font_16x12, disp, COLOUR_WHITE, COLOUR_BLACK);
+      m_frame_buffer.draw_string(10+i*75, 120+j*20, font_16x12, disp, COLOUR_WHITE);
     }
   }
-
+  update_display();
   while(1)
   {
     for(uint8_t i=0; i<4; i++)
@@ -781,16 +782,16 @@ static uint8_t get_char0(c_button *buttons[], c_frame_buffer &frame_buffer)
 
 }
 
-static uint8_t get_char1(c_button *buttons[], c_frame_buffer &frame_buffer, uint8_t sel1)
+uint8_t c_game::  get_char1(c_button *buttons[], uint8_t sel1)
 {
-  frame_buffer.fill_rect(0, 120, 120, 320, COLOUR_BLACK);
+  m_frame_buffer.fill_rect(0, 120, 320, 120, COLOUR_BLACK);
   for(uint8_t i=0; i<4; i++)
   {
       char disp[20];
       snprintf(disp, 20, " %c%c%c%c", char_select[sel1][i][0], char_select[sel1][i][1],char_select[sel1][i][2],char_select[sel1][i][3]);
-      frame_buffer.draw_string(10+i*75, 120, font_16x12, disp, COLOUR_WHITE, COLOUR_BLACK);
+      m_frame_buffer.draw_string(10+i*75, 120, font_16x12, disp, COLOUR_WHITE);
   }
-
+  update_display();
   while(1)
   {
     for(uint8_t i=0; i<4; i++)
@@ -801,20 +802,20 @@ static uint8_t get_char1(c_button *buttons[], c_frame_buffer &frame_buffer, uint
 
 }
 
-static uint8_t get_char2(c_button *buttons[], c_frame_buffer &frame_buffer, uint8_t sel0, uint8_t sel1)
+uint8_t c_game::  get_char2(c_button *buttons[], uint8_t sel0, uint8_t sel1)
 {
-  frame_buffer.fill_rect(0, 120, 120, 320, COLOUR_BLACK);
+  m_frame_buffer.fill_rect(0, 120, 320, 120, COLOUR_BLACK);
   if(sel1==3){
-    frame_buffer.draw_string(16, 120, font_16x12, " LEFT RIGHT ENTER CLEAR", COLOUR_WHITE, COLOUR_BLACK);
+    m_frame_buffer.draw_string(16, 120, font_16x12, " LEFT RIGHT ENTER CLEAR", COLOUR_WHITE);
   } else {
     for(uint8_t i=0; i<4; i++)
     {
       char disp[20];
       snprintf(disp, 20, "%c", char_select[sel0][sel1][i]);
-      frame_buffer.draw_string(10+i*75, 120, font_16x12, disp, COLOUR_WHITE, COLOUR_BLACK);
+      m_frame_buffer.draw_string(10+i*75, 120, font_16x12, disp, COLOUR_WHITE);
     }
   }
-
+  update_display();
   while(1)
   {
     for(uint8_t i=0; i<4; i++)
@@ -833,13 +834,14 @@ void c_game::text_entry(char string[], uint8_t n)
   while(1)
   {
     m_frame_buffer.clear(COLOUR_BLACK);
-    m_frame_buffer.draw_rect((m_width-(n*12))/2, 20, 16, n*12, COLOUR_NAVY);
-    m_frame_buffer.draw_string((m_width-(n*12))/2, 20, font_16x12, string, COLOUR_WHITE, COLOUR_NAVY);
-    m_frame_buffer.draw_rect((m_width-(n*12))/2 + cursor*12, 20, 16, 12, COLOUR_RED);
+    m_frame_buffer.draw_rect((m_width-(n*12))/2, 20, n*12, 16, COLOUR_NAVY);
+    m_frame_buffer.draw_string((m_width-(n*12))/2, 20, font_16x12, string, COLOUR_WHITE);
+    m_frame_buffer.draw_rect((m_width-(n*12))/2 + cursor*12, 20, 12, 16, COLOUR_RED);
+    update_display();
 
-    uint8_t sel0 = get_char0(buttons, m_frame_buffer);
-    uint8_t sel1 = get_char1(buttons, m_frame_buffer, sel0);
-    uint8_t sel2 = get_char2(buttons, m_frame_buffer, sel0, sel1);
+    uint8_t sel0 = get_char0(buttons);
+    uint8_t sel1 = get_char1(buttons, sel0);
+    uint8_t sel2 = get_char2(buttons, sel0, sel1);
 
     char entry = char_select[sel0][sel1][sel2];
 

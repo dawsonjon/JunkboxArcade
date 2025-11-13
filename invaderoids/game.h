@@ -119,6 +119,10 @@ class c_game {
   void insert_high_score(const char name[], int score, int level);
   void choose_player();
   void text_entry(char string[], uint8_t n);
+
+  uint8_t get_char0(c_button *buttons[]);
+  uint8_t get_char1(c_button *buttons[], uint8_t sel1);
+  uint8_t get_char2(c_button *buttons[], uint8_t sel0, uint8_t sel1);
   
   //virtual functions to define hardware pecific functionality
   virtual void update_display() = 0;

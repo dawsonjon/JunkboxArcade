@@ -1,3 +1,5 @@
+#ifdef ARDUINO_ARCH_RP2040
+
 #ifndef __button__
 #define __button__
 
@@ -19,4 +21,5 @@ class c_button
 
 };
 
+#endif
 #endif

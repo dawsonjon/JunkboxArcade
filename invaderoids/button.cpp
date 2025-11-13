@@ -1,3 +1,4 @@
+#ifdef ARDUINO_ARCH_RP2040
 #include "button.h"
 #include "pico/stdlib.h"
 
@@ -64,3 +65,5 @@ bool c_button :: is_held()
   update_state();
   return button_state == held;
 }
+
+#endif
