@@ -12,7 +12,7 @@ public:
   int dy;
   bool active;
   uint16_t color;
-  c_game &game;
+  c_game *game;
 
   c_bullet(c_game &game, int startX, int startY, int dirY, uint16_t c);
   void update();

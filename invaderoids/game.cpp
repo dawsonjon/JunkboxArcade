@@ -11,6 +11,7 @@
 #include "font_8x5.h"
 #include "font_16x12.h"
 #include "colours.h"
+#include "ram_monitor.h"
 
 static uint16_t colours[10] = {COLOUR_MAROON, COLOUR_RED, COLOUR_ORANGE, COLOUR_YELLOW, COLOUR_GREEN, COLOUR_LIME, COLOUR_AQUA, COLOUR_BLUE, COLOUR_NAVY, COLOUR_PURPLE};
 
@@ -220,8 +221,6 @@ void c_game :: run() {
         }
       }
 
-
-
       enemy_fire();
       collision_detection(killed_jingle);
       update_stars();
@@ -238,12 +237,13 @@ void c_game :: run() {
       killed_jingle.run();
       next_jingle.run();
       sound_generator.run();
-
       m_frame_count++;
 
     } while(!is_game_over());
     game_over_screen();
     high_score_screen();
+
+    
   }
 }
 
@@ -348,6 +348,29 @@ void c_game :: collision_detection(c_track &killed_jingle)
       if(m_player_lives < 3) m_player_lives++;
       sound_generator.tones.emplace_back(800, 2000, 2000, 1000, sin_wave, 2);
   }
+
+  m_player_bullets.erase(
+      std::remove_if(
+          m_player_bullets.begin(),
+          m_player_bullets.end(),
+          [](const c_bullet &b) {
+              return !b.active;   // or b.isDead()
+          }
+      ),
+      m_player_bullets.end()
+  );
+
+  m_enemy_bullets.erase(
+      std::remove_if(
+          m_enemy_bullets.begin(),
+          m_enemy_bullets.end(),
+          [](const c_bullet &b) {
+              return !b.active;   // or b.isDead()
+          }
+      ),
+      m_enemy_bullets.end()
+  );
+
 }
 
 void c_game :: draw()
@@ -670,6 +693,9 @@ m_players{0}
   strncpy(m_players[7], "PLAYER 1", 10);
   strncpy(m_players[8], "PLAYER 1", 10);
   strncpy(m_players[9], "PLAYER 1", 10);
+
+  m_player_bullets.reserve(20);
+  m_enemy_bullets.reserve(20);
 }
 
 

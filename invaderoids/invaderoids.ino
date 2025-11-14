@@ -2,6 +2,7 @@
 #include "hardware/spi.h"
 #include "ili934x.h"
 #include "game.h"
+#include "ram_monitor.h"
 
 
 //CONFIGURATION SECTION
@@ -143,6 +144,7 @@ class c_pico_game : public c_game
 
 void setup() {
   Serial.begin(115200);
+  RamMonitor::paintStack();
   //while(!Serial){}
   configure_display();
   Serial.println("Pico Planetarium (C) Jonathan P Dawson 2025");
