@@ -43,14 +43,6 @@
   const uint16_t width = 320u;
   const uint16_t height = 240u;
   e_display_type display_type = ILI9341_2;
-#elif DISPLAY_TYPE == 2
-  const uint16_t width = 480u;
-  const uint16_t height = 320u;
-  e_display_type display_type = ST7796;
-#else
-  const uint16_t width = 480u;
-  const uint16_t height = 320u;
-  e_display_type display_type = ILI9488;
 #endif
 
 
