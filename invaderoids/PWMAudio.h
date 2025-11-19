@@ -2,27 +2,24 @@
 #define PWM_AUDIO_H
 #ifdef ARDUINO_ARCH_RP2040
 
-#include "pico/stdlib.h"
-#include "hardware/pwm.h"
 #include "hardware/dma.h"
-
-
+#include "hardware/pwm.h"
+#include "pico/stdlib.h"
 
 class PWMAudio
 {
 
-    public:
-    PWMAudio();
-    void end();
-    void begin(uint8_t audio_pin, const uint32_t audio_sample_rate, const uint32_t cpuFrequencyHz);
-    void output_samples(const uint16_t samples[], const uint16_t len);
+public:
+  PWMAudio();
+  void end();
+  void begin(uint8_t audio_pin, const uint32_t audio_sample_rate, const uint32_t cpuFrequencyHz);
+  void output_samples(const uint16_t samples[], const uint16_t len);
 
-    private:
-    int pwm_dma;
-    int dma_timer;
-    dma_channel_config audio_cfg;
-    int audio_pwm_slice_num;
-
+private:
+  int pwm_dma;
+  int dma_timer;
+  dma_channel_config audio_cfg;
+  int audio_pwm_slice_num;
 };
 
 #else
@@ -30,12 +27,11 @@ class PWMAudio
 class PWMAudio
 {
 
-    public:
-    PWMAudio();
-    void end();
-    void begin(uint8_t audio_pin, const uint32_t audio_sample_rate, const uint32_t cpuFrequencyHz);
-    void output_samples(const uint16_t samples[], const uint16_t len);
-
+public:
+  PWMAudio();
+  void end();
+  void begin(uint8_t audio_pin, const uint32_t audio_sample_rate, const uint32_t cpuFrequencyHz);
+  void output_samples(const uint16_t samples[], const uint16_t len);
 };
 
 #endif

@@ -30,10 +30,8 @@
 #define INVERT_DISPLAY false
 //#define INVERT_DISPLAY true
 
-#define DISPLAY_TYPE 0 //ILI934x 320x240 TFT DIsplay
-//#define DISPLAY_TYPE 1 //ILI934x (driver 2) 320x240 TFT DIsplay
-//#define DISPLAY_TYPE 2 //ST7796 480x320 (Needs Pico2!)
-//#define DISPLAY_TYPE 3 //ILI9488 480x320 (Needs Pico2!)
+#define DISPLAY_TYPE 0 //ILI934x 320x240 TFT Display
+//#define DISPLAY_TYPE 1 //ILI934x (driver 2) 320x240 TFT Display
 
 #if DISPLAY_TYPE == 0
   const uint16_t width = 320u;
@@ -42,7 +40,7 @@
 #elif DISPLAY_TYPE == 1
   const uint16_t width = 320u;
   const uint16_t height = 240u;
-  e_display_type display_type = ILI9341_2;
+  e_display_type display_type = ILI9341_2
 #endif
 
 
