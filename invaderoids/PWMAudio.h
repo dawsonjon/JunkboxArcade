@@ -1,3 +1,16 @@
+//  _  ___  _   _____ _     _
+// / |/ _ \/ | |_   _| |__ (_)_ __   __ _ ___
+// | | | | | |   | | | '_ \| | '_ \ / _` / __|
+// | | |_| | |   | | | | | | | | | | (_| \__ \.
+// |_|\___/|_|   |_| |_| |_|_|_| |_|\__, |___/.
+//                                  |___/.
+//
+// Copyright (c) Jonathan P Dawson 2025
+// filename: PWMAudio.h
+// description: Simple PWM-based audio output
+// License: MIT
+//
+
 #ifndef PWM_AUDIO_H
 #define PWM_AUDIO_H
 #ifdef ARDUINO_ARCH_RP2040

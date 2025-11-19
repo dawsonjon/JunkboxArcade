@@ -1,3 +1,16 @@
+//  _  ___  _   _____ _     _
+// / |/ _ \/ | |_   _| |__ (_)_ __   __ _ ___
+// | | | | | |   | | | '_ \| | '_ \ / _` / __|
+// | | |_| | |   | | | | | | | | | | (_| \__ \.
+// |_|\___/|_|   |_| |_| |_|_|_| |_|\__, |___/.
+//                                  |___/.
+//
+// Copyright (c) Jonathan P Dawson 2025
+// filename: colours.h
+// description: common colour definitions
+// License: MIT
+//
+
 #ifndef _COLOURS_H__
 #define _COLOURS_H__
 

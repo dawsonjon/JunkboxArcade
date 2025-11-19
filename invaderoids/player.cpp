@@ -1,3 +1,16 @@
+//  _  ___  _   _____ _     _
+// / |/ _ \/ | |_   _| |__ (_)_ __   __ _ ___
+// | | | | | |   | | | '_ \| | '_ \ / _` / __|
+// | | |_| | |   | | | | | | | | | | (_| \__ \.
+// |_|\___/|_|   |_| |_| |_|_|_| |_|\__, |___/.
+//                                  |___/.
+//
+// Copyright (c) Jonathan P Dawson 2025
+// filename: player.cpp
+// description: Player game object
+// License: MIT
+//
+
 #include "player.h"
 #include "frame_buffer.h"
 #include "game.h"

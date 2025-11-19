@@ -1,3 +1,16 @@
+//  _  ___  _   _____ _     _
+// / |/ _ \/ | |_   _| |__ (_)_ __   __ _ ___
+// | | | | | |   | | | '_ \| | '_ \ / _` / __|
+// | | |_| | |   | | | | | | | | | | (_| \__ \.
+// |_|\___/|_|   |_| |_| |_|_|_| |_|\__, |___/.
+//                                  |___/.
+//
+// Copyright (c) Jonathan P Dawson 2025
+// filename: button.cpp
+// description: button with debounce and hold
+// License: MIT
+//
+
 #ifdef ARDUINO_ARCH_RP2040
 #include "button.h"
 #include "pico/stdlib.h"

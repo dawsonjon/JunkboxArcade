@@ -1,3 +1,16 @@
+//  _  ___  _   _____ _     _
+// / |/ _ \/ | |_   _| |__ (_)_ __   __ _ ___
+// | | | | | |   | | | '_ \| | '_ \ / _` / __|
+// | | |_| | |   | | | | | | | | | | (_| \__ \.
+// |_|\___/|_|   |_| |_| |_|_|_| |_|\__, |___/.
+//                                  |___/.
+//
+// Copyright (c) Jonathan P Dawson 2025
+// filename: font_16x12.h
+// description: Font for TFT and frame buffer
+// License: MIT
+//
+
 #ifndef SSD1306_12X16_FONT_H
 #define SSD1306_12X16_FONT_H
 
