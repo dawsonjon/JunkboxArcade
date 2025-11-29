@@ -25,6 +25,7 @@
 #include "ram_monitor.h"
 #include "sounds.h"
 #include "tunes.h"
+//#include "Arduino.h"
 
 static uint16_t colours[10] = {COLOUR_MAROON, COLOUR_RED,   COLOUR_ORANGE, COLOUR_YELLOW,
                                COLOUR_GREEN,  COLOUR_LIME,  COLOUR_AQUA,   COLOUR_BLUE,
@@ -262,6 +263,7 @@ void c_game ::run()
       dive_bomber.update();
       move_enemies();
       draw();
+      //m_frame_buffer.print();
       update_display();
 
       if (!count_enemies_alive())
@@ -564,6 +566,7 @@ void c_game ::game_over_screen()
     backing.run();
     bass.run();
     sound_generator.run();
+    //m_frame_buffer.print();
     update_display();
   }
 }

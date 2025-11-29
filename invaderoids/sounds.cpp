@@ -14,6 +14,7 @@
 #include "sounds.h"
 #include <algorithm>
 #include <cmath>
+//#include "Arduino.h"
 
 // simple pseudo-random generator (fast, no stdlib overhead)
 static uint32_t lfsr = 0xACE1u;
@@ -101,6 +102,7 @@ void c_sound_generator ::run()
     tones.pop_front();
   }
 
+  //Serial.println("audio frame");
   for (uint16_t idx = 0; idx < audio_buffer_length; ++idx) {
 
     int32_t sample = 0;
@@ -119,6 +121,7 @@ void c_sound_generator ::run()
       sample = -32767;
     uint16_t scaled_sample = ((sample + 32767) >> 5);
     m_audio_buffer[m_ping_pong][idx] = scaled_sample;
+    //Serial.println(scaled_sample);
   }
 
   tones.erase(std::remove_if(tones.begin(), tones.end(), [](c_tone& e) { return !e.is_alive(); }),

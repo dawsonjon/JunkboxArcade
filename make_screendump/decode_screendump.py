@@ -15,6 +15,7 @@
 
 import imageio
 import numpy as np
+from matplotlib import pyplot as plt
 import sys
 
 input_file = sys.argv[1]
@@ -34,13 +35,22 @@ def rgb565torgb(data):
 y = -1
 x = -1
 frame = 0
+state = "idle"
+audio = []
 with open(input_file) as inf:
     for line in inf:
+        print(line)
         if line.startswith("frame"):
+            state = "decode_video"
             image = np.zeros((height, width, 3), dtype=np.uint8)
             y = 0
             x = 0
-        elif(y >= 0):
+            continue
+        elif line.startswith("audio frame"):
+            state = "decode_audio"
+            continue
+
+        if(state == "decode_video"):
             if y == height-1:
                 y = 0
                 if x == width-1:
@@ -53,6 +63,21 @@ with open(input_file) as inf:
             else:
                 y += 1
 
-            image[y][x] = rgb565torgb(int(line))
+            sample = line.strip()
+            if not sample:
+                continue
+            image[y][x] = rgb565torgb(int(sample, 16))
 
+        if(state == "decode_audio"):
+            sample = line.strip()
+            try:
+                audio.append(int(sample))
+            except ValueError:
+                continue
 
+audio = np.array(audio, dtype="int16")
+with open('audio.pcm','wb') as outf:
+    audio.tofile(outf)
+
+plt.plot(audio)
+plt.show()
