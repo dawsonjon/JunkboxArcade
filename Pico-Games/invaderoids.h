@@ -78,8 +78,6 @@ private:
 
 public:
   std::vector<s_invaderoids_score> m_scores;
-  uint8_t m_player_idx;
-  char m_players[10][11];
 
 protected:
   std::vector<c_bullet> m_player_bullets;
@@ -116,7 +114,7 @@ protected:
   bool is_game_over();
   void splash_screen();
   void splash_screen2();
-  void high_score_screen();
+  void high_score_screen(const char *player_name);
   void game_over_screen();
   void next_level(c_track& next_jingle);
   void update_status();
@@ -131,7 +129,7 @@ protected:
 
 public:
   c_game(uint16_t width, uint16_t height, uint32_t cpu_freq);
-  void run(s_invaderoids_settings& settings);
+  void run(const char* player_name, s_invaderoids_settings& settings);
 };
 
 #endif

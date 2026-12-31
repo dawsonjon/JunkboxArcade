@@ -146,7 +146,7 @@ void play_games(s_game_settings& game_settings)
     break;
 
   case 5:
-    invaderoids_game.run(game_settings.invaderoids_settings);
+    invaderoids_game.run(player, game_settings.invaderoids_settings);
     break;
 
   case 6:

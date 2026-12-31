@@ -219,7 +219,7 @@ void c_game ::insert_high_score(const char name[], int score, int level)
   }
 }
 
-void c_game ::run(s_invaderoids_settings& settings)
+void c_game ::run(const char *player_name, s_invaderoids_settings& settings)
 {
 
   for (uint8_t idx = 0; idx < 10; idx++) {
@@ -285,7 +285,7 @@ void c_game ::run(s_invaderoids_settings& settings)
 
   } while (!is_game_over());
   game_over_screen();
-  high_score_screen();
+  high_score_screen(player_name);
   for (uint8_t idx = 0; idx < 10; idx++) {
     settings.scores[idx] = m_scores[idx];
   }
@@ -586,10 +586,10 @@ void c_game ::game_over_screen()
   }
 }
 
-void c_game ::high_score_screen()
+void c_game ::high_score_screen(const char * player_name)
 {
 
-  insert_high_score(m_players[m_player_idx], m_total_score, m_level);
+  insert_high_score(player_name, m_total_score, m_level);
 
   c_track backing(sound_generator, RetroGameTheme, sizeof(RetroGameTheme) / sizeof(note_t),
                   square_wave, 3);
@@ -709,20 +709,8 @@ void c_game ::pause()
 
 c_game ::c_game(uint16_t width, uint16_t height, uint32_t cpu_freq)
     : m_width(width), m_height(height), m_frame_buffer(frame_buffer), sound_generator(cpu_freq),
-      m_player(*this), asteroid(*this), guardian(*this), dive_bomber(*this), m_scores(10),
-      m_player_idx(0), m_players{0}
+      m_player(*this), asteroid(*this), guardian(*this), dive_bomber(*this), m_scores(10)
 {
-  strncpy(m_players[0], "PLAYER 1", 10);
-  strncpy(m_players[1], "PLAYER 1", 10);
-  strncpy(m_players[2], "PLAYER 1", 10);
-  strncpy(m_players[3], "PLAYER 1", 10);
-  strncpy(m_players[4], "PLAYER 1", 10);
-  strncpy(m_players[5], "PLAYER 1", 10);
-  strncpy(m_players[6], "PLAYER 1", 10);
-  strncpy(m_players[7], "PLAYER 1", 10);
-  strncpy(m_players[8], "PLAYER 1", 10);
-  strncpy(m_players[9], "PLAYER 1", 10);
-
   m_player_bullets.reserve(20);
   m_enemy_bullets.reserve(20);
 }

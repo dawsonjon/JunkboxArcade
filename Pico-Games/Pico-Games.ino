@@ -31,7 +31,7 @@
 #define PIN_MOSI     15
 #define PIN_DC       11
 #define SPI_PORT     spi1
-#define TOUCH        1 //Set this to 1 if you have touch screen hardware
+#define TOUCH        0 //Set this to 1 if you have touch screen hardware
 //#define PIN_PTT      16
 #define DISPLAY_SPEED 75000000
 #define TOUCH_SPEED 2000000
