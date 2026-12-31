@@ -1,0 +1,60 @@
+#generate chess images
+python index_image.py ../images/chess_pieces/pawn.png false
+python index_image.py ../images/chess_pieces/king.png false
+python index_image.py ../images/chess_pieces/queen.png false
+python index_image.py ../images/chess_pieces/knight.png false
+python index_image.py ../images/chess_pieces/bishop.png false
+python index_image.py ../images/chess_pieces/rook.png false
+python index_image.py ../images/chess_pieces/board_white.png false
+python index_image.py ../images/chess_pieces/board_black.png false
+mv *.h *.cpp ../Pico-Games/src/chess
+
+#generate terrorform images
+python index_image.py ../images/terrain_image.png false
+python index_image.py ../images/space_image.png false
+python index_image.py ../images/tank_image.png false
+python index_image.py ../images/fireball.png false
+python index_image.py ../images/explode1.png false
+python index_image.py ../images/explode2.png false
+mv *.h *.cpp ../Pico-Games/src/terror_form
+
+#generate mahjong images
+python index_image.py ../images/tile_image.png false
+python index_image.py ../images/mahjong_tiles/tile_00.png false
+python index_image.py ../images/mahjong_tiles/tile_01.png false
+python index_image.py ../images/mahjong_tiles/tile_02.png false
+python index_image.py ../images/mahjong_tiles/tile_03.png false
+python index_image.py ../images/mahjong_tiles/tile_04.png false
+python index_image.py ../images/mahjong_tiles/tile_05.png false
+python index_image.py ../images/mahjong_tiles/tile_06.png false
+python index_image.py ../images/mahjong_tiles/tile_07.png false
+python index_image.py ../images/mahjong_tiles/tile_08.png false
+python index_image.py ../images/mahjong_tiles/tile_09.png false
+python index_image.py ../images/mahjong_tiles/tile_10.png false
+python index_image.py ../images/mahjong_tiles/tile_11.png false
+python index_image.py ../images/mahjong_tiles/tile_12.png false
+python index_image.py ../images/mahjong_tiles/tile_13.png false
+python index_image.py ../images/mahjong_tiles/tile_14.png false
+python index_image.py ../images/mahjong_tiles/tile_15.png false
+python index_image.py ../images/mahjong_tiles/tile_16.png false
+python index_image.py ../images/mahjong_tiles/tile_17.png false
+python index_image.py ../images/mahjong_tiles/tile_18.png false
+python index_image.py ../images/mahjong_tiles/tile_19.png false
+python index_image.py ../images/mahjong_tiles/tile_20.png false
+python index_image.py ../images/mahjong_tiles/tile_21.png false
+python index_image.py ../images/mahjong_tiles/tile_22.png false
+python index_image.py ../images/mahjong_tiles/tile_23.png false
+python index_image.py ../images/mahjong_tiles/tile_24.png false
+python index_image.py ../images/mahjong_tiles/tile_25.png false
+python index_image.py ../images/mahjong_tiles/tile_26.png false
+python index_image.py ../images/mahjong_tiles/tile_27.png false
+python index_image.py ../images/mahjong_tiles/tile_28.png false
+python index_image.py ../images/mahjong_tiles/tile_29.png false
+python index_image.py ../images/mahjong_tiles/tile_30.png false
+python index_image.py ../images/mahjong_tiles/tile_31.png false
+python index_image.py ../images/mahjong_tiles/tile_32.png false
+python index_image.py ../images/mahjong_tiles/tile_33.png false
+python index_image.py ../images/mahjong_tiles/tile_34.png false
+python index_image.py ../images/mahjong_tiles/tile_35.png false
+mv *.h *.cpp ../Pico-Games/src/mahjong
+

@@ -1,0 +1,20 @@
+g++ test_harness.cpp \
+    button.cpp \
+    ../Pico-Games/games.cpp \
+    ../Pico-Games/frame_buffer.cpp \
+    ../Pico-Games/chess.cpp \
+    ../Pico-Games/mahjong.cpp \
+    ../Pico-Games/tetris.cpp \
+    ../Pico-Games/snake.cpp \
+    ../Pico-Games/terrorform.cpp \
+    ../Pico-Games/fonts.cpp \
+    ../Pico-Games/simple_ui.cpp \
+    ../Pico-Games/invaderoids.cpp \
+    ../Pico-Games/enemy.cpp \
+    ../Pico-Games/asteroid.cpp \
+    ../Pico-Games/bullet.cpp \
+    ../Pico-Games/sounds.cpp \
+    ../Pico-Games/images.cpp \
+    ../Pico-Games/PWMAudio.cpp \
+    ../Pico-Games/player.cpp \
+    -o games $(pkg-config --cflags --libs sdl2)
