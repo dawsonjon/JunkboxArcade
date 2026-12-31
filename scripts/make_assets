@@ -25,6 +25,7 @@ python index_image.py ../images/thumbnails/mahjong.png false
 python index_image.py ../images/thumbnails/snake.png false
 python index_image.py ../images/thumbnails/micromax.png false
 python index_image.py ../images/thumbnails/terrorform.png false
+python index_image.py ../images/thumbnails/players.png false
 mv *.h *.cpp ../Pico-Games/src/thumbnails
 
 #generate mahjong images

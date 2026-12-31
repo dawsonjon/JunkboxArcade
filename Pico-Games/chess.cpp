@@ -37,6 +37,7 @@ extern uint32_t get_millis();
 extern bool is_touched();
 extern void get_point(int16_t& x, int16_t& y);
 
+bool quit = false;
 static void draw_piece(uint16_t x, uint16_t y, uint8_t piece, uint8_t colour, bool black_square)
 {
 
@@ -152,47 +153,63 @@ bool check_buttons()
 
   bool selected = false;
   if (button_right.is_pressed()) {
-    cursor_x = (cursor_x + 1) & 0x7;
+    cursor_x = (cursor_x + 1);
+    if(cursor_x > 8) cursor_x = 0;
   }
   if (button_down.is_pressed()) {
-    cursor_y = (cursor_y + 1) & 0x7;
+    cursor_y = (cursor_y + 1);
+    if(cursor_y > 7) cursor_y = 0;
   }
   if (button_left.is_pressed()) {
-    cursor_x = (cursor_x - 1) & 0x7;
+    cursor_x = (cursor_x - 1);
+    if(cursor_x < 0) cursor_x = 8;
   }
   if (button_up.is_pressed()) {
-    cursor_y = (cursor_y - 1) & 0x7;
+    cursor_y = (cursor_y - 1);
+    if(cursor_y < 0) cursor_y = 7;
   }
-  frame_buffer.draw_rect(cursor_x * 30, cursor_y * 30, 30, 30, COLOUR_PURPLE);
+
+  if(cursor_x < 8) {
+    frame_buffer.draw_rect(cursor_x * 30, cursor_y * 30, 30, 30, COLOUR_PURPLE);
+  } else {
+    frame_buffer.draw_rect(250, 30, 60, 30, COLOUR_PURPLE);
+  }
 
   static bool right_held = false, left_held = false, up_held = false, down_held = false;
   selection_x = cursor_x;
   selection_y = cursor_y;
   if (button_right.is_held()) {
-    if (!right_held)
+    if (!right_held){
+      if(cursor_x > 7) quit = true;
       selected = true;
-    ;
+    }
     right_held = true;
   } else
     right_held = false;
 
   if (button_down.is_held()) {
-    if (!down_held)
+    if (!down_held){
+      if(cursor_x > 7) quit = true;
       selected = true;
+    }
     down_held = true;
   } else
     down_held = false;
 
   if (button_left.is_held()) {
-    if (!left_held)
+    if (!left_held){
+      if(cursor_x > 7) quit = true;
       selected = true;
+    }
     left_held = true;
   } else
     left_held = false;
 
   if (button_up.is_held()) {
-    if (!up_held)
+    if (!up_held){
+      if(cursor_x > 7) quit = true;
       selected = true;
+    }
     up_held = true;
   } else
     up_held = false;
@@ -219,7 +236,6 @@ bool check_touch()
   return selection;
 }
 
-bool quit = false;
 
 void get_selection(int& pos)
 {

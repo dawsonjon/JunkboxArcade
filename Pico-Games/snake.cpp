@@ -26,6 +26,7 @@ extern button button_left, button_right, button_up, button_down;
 extern c_frame_buffer frame_buffer;
 extern void write_image();
 extern uint32_t get_millis();
+extern bool is_touched();
 
 c_snake::c_snake()
 {
@@ -66,6 +67,15 @@ bool c_snake::update(uint32_t elapsed_ms)
   return true;
 }
 
+static void wait_touch_release(){
+  uint32_t last_touch = get_millis();
+  while(1){
+    if(is_touched()){
+      last_touch = get_millis();
+    } else if(get_millis()-last_touch > 100) return;
+  }
+}
+
 void high_score_screen(s_snake_settings& settings)
 {
 
@@ -81,8 +91,9 @@ void high_score_screen(s_snake_settings& settings)
   }
   write_image();
 
-  while (!(button_up.is_pressed() || button_down.is_pressed())) {
+  while (!(button_up.is_pressed() || button_down.is_pressed() || is_touched())) {
   }
+  wait_touch_release();
 }
 
 void draw_game_over()
@@ -104,6 +115,10 @@ void draw_game_over()
       return;
     if (button_right.is_pressed())
       return;
+    if (is_touched()){
+      wait_touch_release();
+      return;
+    }
   }
 }
 

@@ -24,6 +24,7 @@ extern button button_left, button_right, button_up, button_down;
 extern c_frame_buffer frame_buffer;
 extern void write_image();
 extern uint32_t get_millis();
+extern bool is_touched();
 
 uint16_t palette[] = {COLOUR_BLACK,  COLOUR_BLUE, COLOUR_GREEN, COLOUR_PURPLE,
                       COLOUR_ORANGE, COLOUR_RED,  COLOUR_WHITE, COLOUR_YELLOW};
@@ -396,6 +397,17 @@ static void draw_level(int level)
   frame_buffer.draw_string(x, y, font_8x5, message, COLOUR_BLACK);
 }
 
+static void wait_touch_release(){
+  uint32_t last_touch = get_millis();
+  while(1){
+    if(is_touched()){
+      last_touch = get_millis();
+    } else {
+      if(get_millis()-last_touch > 100){ printf("return\n"); return;}
+    }
+  }
+}
+
 static void game_over()
 {
   const char message[] = "Game Over";
@@ -415,6 +427,10 @@ static void game_over()
       return;
     if (button_right.is_pressed())
       return;
+    if(is_touched()){
+      wait_touch_release();
+      return;
+    }
   }
 }
 
@@ -433,8 +449,9 @@ void high_score_screen(s_tetris_settings& settings)
   }
   write_image();
 
-  while (!(button_up.is_pressed() || button_down.is_pressed())) {
+  while (!(button_up.is_pressed() || button_down.is_pressed() || is_touched())) {
   }
+  wait_touch_release();
 }
 
 void c_tetris::play(const char player[], s_tetris_settings& settings)

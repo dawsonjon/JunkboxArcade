@@ -57,10 +57,10 @@ class c_key
 {
 
   const char* m_text;
-  int m_w, m_h, m_x, m_y;
   bool m_pressed;
 
 public:
+  int m_w, m_h, m_x, m_y;
   c_key(int x, int y, int w, int h, const char* text);
 
   void update();

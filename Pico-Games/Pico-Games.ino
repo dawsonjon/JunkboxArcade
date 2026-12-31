@@ -201,7 +201,7 @@ void loop() {
 ///////////////////////////////////////////////////////////////////////////////
 //Non-Volatile Storage
 
-const int version = 600;
+const int version = 601;
 
 void load() {
   uint32_t settings_stored = 0;

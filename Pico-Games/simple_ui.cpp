@@ -297,7 +297,7 @@ static c_key keys[] = {
     c_key(40 + 4 * 300 / 10, 150, 30, 30, "B"), c_key(40 + 5 * 300 / 10, 150, 30, 30, "N"),
     c_key(40 + 6 * 300 / 10, 150, 30, 30, "M"),
 
-    c_key(55 + 0 * 30, 180, 90, 30, ""),        c_key(55 + 3 * 30, 180, 60, 30, "OK"),
+    c_key(55 + 0 * 30, 180, 90, 30, " "),        c_key(55 + 3 * 30, 180, 60, 30, "OK"),
     c_key(55 + 5 * 30, 180, 60, 30, "DEL")};
 static const int num_keys = sizeof(keys) / sizeof(keys[0]);
 
@@ -306,11 +306,16 @@ c_keyboard ::c_keyboard(const char* title)
   m_title = title;
 }
 
+static int key_selection = 0;
+static bool simulated_press(int i) {
+  return i==key_selection && (button_up.is_pressed() || button_down.is_pressed());
+}
+
 void c_keyboard ::update()
 {
   for (int i = 0; i < num_keys; i++) {
     keys[i].update();
-    if (keys[i].is_pressed()) {
+    if (keys[i].is_pressed() || simulated_press(i)) {
       if (i == num_keys - 1) { // DEL
         if (m_cursor > 0 && m_string != NULL) {
           m_cursor--;
@@ -329,6 +334,11 @@ void c_keyboard ::update()
       }
     }
   }
+
+  if(button_right.is_pressed()) {key_selection++;}
+  if(button_left.is_pressed()) {key_selection--;}
+  if(key_selection > num_keys-1) key_selection = 0;
+  if(key_selection < 0) key_selection = num_keys-1;
 }
 
 void c_keyboard ::draw()
@@ -340,6 +350,12 @@ void c_keyboard ::draw()
   outline(10, 40, 300, 25);
   for (int i = 0; i < num_keys; i++)
     keys[i].draw();
+  for (int i = 0; i < num_keys; i++){
+    if(key_selection == i){
+      frame_buffer.draw_rect(keys[i].m_x, keys[i].m_y, keys[i].m_w, keys[i].m_h, COLOUR_RED);
+      frame_buffer.fill_rect(keys[i].m_x, keys[i].m_y, keys[i].m_w, keys[i].m_h, COLOUR_WHITE, 64);
+    }
+  }
 }
 
 //picture menu

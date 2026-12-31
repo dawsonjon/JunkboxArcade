@@ -22,6 +22,7 @@
 #include "src/thumbnails/snake.h"
 #include "src/thumbnails/mahjong.h"
 #include "src/thumbnails/terrorform.h"
+#include "src/thumbnails/players.h"
 
 
 #include <cstdlib>
@@ -46,14 +47,14 @@ static int select_game()
     {snake[0], snake_palette, 227, 170},
     {terrorform[0], terrorform_palette, 227, 170},
     {invaderoids[0], invaderoids_palette, 227, 170},
-    {invaderoids[0], invaderoids_palette, 227, 170},
+    {players[0], players_palette, 227, 170},
   };
 
 
   c_picture_menu menu("Select Game", items, 7);
   while (1) {
     menu.update();
-    if (menu.get_ok() || menu.get_cancel()) {
+    if (menu.get_ok()) {
       int selection = menu.get_selection();
       return selection;
     }
