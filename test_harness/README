@@ -1,0 +1,43 @@
+Pico Test Harness
+=================
+
+Simple SDL2 based wrapper to allow offline testing (on a pc).
+
+
+Installing SDL2
+===============
+
+The PC version of this project uses SDL2 (Simple DirectMedia Layer) to emulate the Raspberry Pi Pico TFT display and handle keyboard, mouse and joystick input.
+
+Linux Mint / Ubuntu
+===================
+
+Install the SDL2 development library and build tools using apt:
+
+sudo apt update
+sudo apt install libsdl2-dev build-essential pkg-config
+
+Checking the installation
+=========================
+
+You can check that SDL2 is installed by running:
+
+pkg-config --modversion sdl2
+
+This should print the installed SDL2 version.
+
+Compiling
+=========
+
+When compiling the PC version, include the SDL2 compiler and linker flags using pkg-config:
+
+g++ *.cpp -o emulator \
+    $(pkg-config --cflags --libs sdl2)
+
+If using a Makefile, the equivalent compiler and linker flags can be obtained with:
+
+SDL_CFLAGS  := $(shell pkg-config --cflags sdl2)
+SDL_LDFLAGS := $(shell pkg-config --libs sdl2)
+
+Add $(SDL_CFLAGS) to your compiler flags and $(SDL_LDFLAGS) to your linker flags.
+

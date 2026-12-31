@@ -1,3 +1,5 @@
+#!/bin/sh
+
 g++ test_harness.cpp \
     button.cpp \
     ../Pico-Games/games.cpp \

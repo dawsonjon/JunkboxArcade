@@ -33,6 +33,8 @@
 #define SPI_PORT     spi1
 #define TOUCH        1 //Set this to 1 if you have touch screen hardware
 //#define PIN_PTT      16
+#define DISPLAY_SPEED 75000000
+#define TOUCH_SPEED 2000000
 
 //#define ROTATION R0DEG
 //#define ROTATION R90DEG
@@ -234,11 +236,11 @@ void configure_display()
   gpio_init(PIN_DC);
   gpio_set_dir(PIN_DC, GPIO_OUT);
   display = new ILI934X(SPI_PORT, PIN_CS, PIN_DC, width, height);
-  display->init(ROTATION, INVERT_COLOURS, INVERT_DISPLAY, display_type, 75000000);
+  display->init(ROTATION, INVERT_COLOURS, INVERT_DISPLAY, display_type, DISPLAY_SPEED);
   display->powerOn(true);
   display->clear();
   #if TOUCH
-    display->init_touchscreen(PIN_CS_TOUCH, 2000000);
+    display->init_touchscreen(PIN_CS_TOUCH, TOUCH_SPEED);
     if(settings.has_touchcal) {
       display->set_touch_calibration(settings.touchcal);
     } else {
