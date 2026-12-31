@@ -47,7 +47,8 @@ struct s_invaderoids_score
   uint32_t level;
 };
 
-struct s_invaderoids_settings {
+struct s_invaderoids_settings
+{
   s_invaderoids_score scores[10];
 };
 
@@ -130,7 +131,7 @@ protected:
 
 public:
   c_game(uint16_t width, uint16_t height, uint32_t cpu_freq);
-  void run(s_invaderoids_settings &settings);
+  void run(s_invaderoids_settings& settings);
 };
 
 #endif

@@ -12,8 +12,8 @@
 //
 
 #include "bullet.h"
-#include "invaderoids.h"
 #include "images.h"
+#include "invaderoids.h"
 
 #include <cmath>
 

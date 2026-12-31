@@ -12,8 +12,8 @@
 //
 
 #include "enemy.h"
-#include "invaderoids.h"
 #include "images.h"
+#include "invaderoids.h"
 
 c_enemy ::c_enemy(c_game& game, int startX, int startY, int r) : game(game)
 {

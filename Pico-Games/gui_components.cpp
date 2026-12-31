@@ -12,16 +12,16 @@
 //
 
 #include "gui_components.h"
-//#include <cstdio>
-//#include <cstring>
-//#include <string>
+// #include <cstdio>
+// #include <cstring>
+// #include <string>
 
-//#include "buttons.h"
-//#include "colours.h"
+// #include "buttons.h"
+// #include "colours.h"
 #include "font_16x12.h"
 #include "font_8x5.h"
-//#include "frame_buffer.h"
-//#include "utils.h"
+// #include "frame_buffer.h"
+// #include "utils.h"
 
 #define LOGGING
 
@@ -56,7 +56,6 @@ static const uint16_t DISPLAY_WIDTH = 320;
 static const uint16_t DISPLAY_HEIGHT = 240;
 static const int BUTTON_BAR_HEIGHT = 25;
 */
-
 
 // Touch Press State Machine
 ///////////////////////////////////////////////////////////////////////////////

@@ -14,15 +14,15 @@
 #include <cstdio>
 #include <cstring>
 
-#include "fonts.h"
 #include "button.h"
 #include "colours.h"
+#include "fonts.h"
 #include "frame_buffer.h"
 
 #include "bullet.h"
 #include "enemy.h"
-#include "invaderoids.h"
 #include "images.h"
+#include "invaderoids.h"
 #include "player.h"
 #include "sounds.h"
 #include "tunes.h"
@@ -32,10 +32,10 @@ extern c_frame_buffer frame_buffer;
 extern void write_image();
 extern uint32_t get_millis();
 
-button &fire_button = button_up;
-button &pause_button = button_down;
-button &right_button = button_right;
-button &left_button = button_left;
+button& fire_button = button_up;
+button& pause_button = button_down;
+button& right_button = button_right;
+button& left_button = button_left;
 
 static uint16_t colours[10] = {COLOUR_MAROON, COLOUR_RED,   COLOUR_ORANGE, COLOUR_YELLOW,
                                COLOUR_GREEN,  COLOUR_LIME,  COLOUR_AQUA,   COLOUR_BLUE,
@@ -206,24 +206,23 @@ void c_game ::insert_high_score(const char name[], int score, int level)
   m_scores.push_back(score_struct);
 
   // Sort descending by score, tie-breaker: higher level first
-  std::sort(m_scores.begin(), m_scores.end(), [](const s_invaderoids_score& a, const s_invaderoids_score& b) {
-    if (a.score != b.score)
-      return a.score > b.score;
-    return a.level > b.level;
-  });
+  std::sort(m_scores.begin(), m_scores.end(),
+            [](const s_invaderoids_score& a, const s_invaderoids_score& b) {
+              if (a.score != b.score)
+                return a.score > b.score;
+              return a.level > b.level;
+            });
 
   // Keep only top 10
   if (m_scores.size() > 10) {
     m_scores.resize(10);
   }
-
 }
 
-void c_game ::run(s_invaderoids_settings &settings)
+void c_game ::run(s_invaderoids_settings& settings)
 {
 
-  for(uint8_t idx=0; idx<10; idx++)
-  {
+  for (uint8_t idx = 0; idx < 10; idx++) {
     m_scores[idx] = settings.scores[idx];
   }
 
@@ -287,13 +286,12 @@ void c_game ::run(s_invaderoids_settings &settings)
   } while (!is_game_over());
   game_over_screen();
   high_score_screen();
-  for(uint8_t idx=0; idx<10; idx++)
-  {
+  for (uint8_t idx = 0; idx < 10; idx++) {
     settings.scores[idx] = m_scores[idx];
   }
 }
 
-void c_game :: update_display()
+void c_game ::update_display()
 {
   write_image();
 }
@@ -583,7 +581,7 @@ void c_game ::game_over_screen()
     backing.run();
     bass.run();
     sound_generator.run();
-    //m_frame_buffer.print();
+    // m_frame_buffer.print();
     update_display();
   }
 }
@@ -710,9 +708,9 @@ void c_game ::pause()
 }
 
 c_game ::c_game(uint16_t width, uint16_t height, uint32_t cpu_freq)
-    : m_width(width), m_height(height), m_frame_buffer(frame_buffer),
-      sound_generator(cpu_freq), m_player(*this), asteroid(*this), guardian(*this), dive_bomber(*this),
-      m_scores(10), m_player_idx(0), m_players{0}
+    : m_width(width), m_height(height), m_frame_buffer(frame_buffer), sound_generator(cpu_freq),
+      m_player(*this), asteroid(*this), guardian(*this), dive_bomber(*this), m_scores(10),
+      m_player_idx(0), m_players{0}
 {
   strncpy(m_players[0], "PLAYER 1", 10);
   strncpy(m_players[1], "PLAYER 1", 10);

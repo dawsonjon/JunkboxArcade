@@ -33,7 +33,8 @@ public:
   void draw_line(int16_t x1, int16_t y1, int16_t x2, int16_t y2, uint16_t colour,
                  uint16_t alpha = 256);
   void draw_line_antialiased(int x0, int y0, int x1, int y1, uint16_t colour, uint16_t alpha = 256);
-  void fill_triangle(int x0, int y0, int x1, int y1, int x2, int y2, uint16_t colour, uint16_t alpha=256);
+  void fill_triangle(int x0, int y0, int x1, int y1, int x2, int y2, uint16_t colour,
+                     uint16_t alpha = 256);
   void fill_circle(uint16_t xc, uint16_t yc, uint16_t radius, uint16_t colour,
                    uint16_t alpha = 256);
   void draw_circle(uint16_t xc, uint16_t yc, uint16_t radius, uint16_t colour,

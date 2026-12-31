@@ -13,8 +13,8 @@
 
 #include "player.h"
 #include "frame_buffer.h"
-#include "invaderoids.h"
 #include "images.h"
+#include "invaderoids.h"
 
 c_player ::c_player(c_game& game) : game(game)
 {

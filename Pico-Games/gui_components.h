@@ -14,11 +14,11 @@
 #ifndef __c_text_entry__
 #define __c_text_entry__
 
-//#include <cstddef>
-//#include <cstdint>
-//#include <string>
+// #include <cstddef>
+// #include <cstdint>
+// #include <string>
 
-//#include "button.h"
+// #include "button.h"
 #include "ili934x.h"
 
 /*

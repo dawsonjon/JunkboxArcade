@@ -11,8 +11,8 @@
 // License: MIT
 //
 
-#include "invaderoids.h"
 #include "bullet.h"
+#include "invaderoids.h"
 
 c_bullet ::c_bullet(c_game& game, int startX, int startY, int dirY, uint16_t c) : game(&game)
 {

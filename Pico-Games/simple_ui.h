@@ -1,133 +1,134 @@
 #pragma once
 
-//#include "fonts.h"
+// #include "fonts.h"
 #include "button.h"
-//#include "colours.h"
-//#include "frame_buffer.h"
-#include <cstring>
+// #include "colours.h"
+// #include "frame_buffer.h"
 #include <algorithm>
-#include <cstdint>
 #include <cstddef>
+#include <cstdint>
+#include <cstring>
 
+class c_button_window
+{
 
-class c_button_window {
-
-  const char *m_text;
+  const char* m_text;
   int m_w, m_h, m_x, m_y;
-  button &m_button;
+  button& m_button;
   bool m_pressed;
   uint16_t m_bg;
   uint16_t m_fg;
   bool m_outline;
 
-  public:
-  c_button_window(int x, int y, int w, int h, const char *text, button &button, uint16_t bg, uint16_t fg, bool outline);
+public:
+  c_button_window(int x, int y, int w, int h, const char* text, button& button, uint16_t bg,
+                  uint16_t fg, bool outline);
 
   void update();
   void draw();
-  bool is_pressed(){ return m_pressed;}
-
+  bool is_pressed() { return m_pressed; }
 };
 
-class c_window {
+class c_window
+{
 
-  const char * m_title;
-  const char * m_btn1;
-  const char * m_btn2;
+  const char* m_title;
+  const char* m_btn1;
+  const char* m_btn2;
 
   c_button_window m_button1;
   c_button_window m_button2;
   c_button_window m_ok_button;
   c_button_window m_cancel_button;
 
-  public:
-  c_window(const char *title, const char *btn1, const char *btn2);
+public:
+  c_window(const char* title, const char* btn1, const char* btn2);
 
   void update();
   void draw();
 
-  bool ok_is_pressed() {return m_ok_button.is_pressed();}
-  bool cancel_is_pressed() {return m_cancel_button.is_pressed();}
-  bool button1_is_pressed() {return m_button1.is_pressed();}
-  bool button2_is_pressed() {return m_button2.is_pressed();}
-
+  bool ok_is_pressed() { return m_ok_button.is_pressed(); }
+  bool cancel_is_pressed() { return m_cancel_button.is_pressed(); }
+  bool button1_is_pressed() { return m_button1.is_pressed(); }
+  bool button2_is_pressed() { return m_button2.is_pressed(); }
 };
 
-class c_key {
+class c_key
+{
 
-  const char *m_text;
+  const char* m_text;
   int m_w, m_h, m_x, m_y;
   bool m_pressed;
 
-  public:
-  c_key(int x, int y, int w, int h, const char *text);
+public:
+  c_key(int x, int y, int w, int h, const char* text);
 
   void update();
   void draw();
-  bool is_pressed(){ return m_pressed;}
-  char get_char(){return m_text[0];}
-
+  bool is_pressed() { return m_pressed; }
+  char get_char() { return m_text[0]; }
 };
 
-class c_keyboard {
+class c_keyboard
+{
 
-  const char * m_title;
+  const char* m_title;
   int m_cursor = 0;
   int m_length = 16;
-  char *m_string=NULL;
+  char* m_string = NULL;
   bool m_ok = false;
 
-  public:
-  c_keyboard(const char *title);
+public:
+  c_keyboard(const char* title);
 
   void update();
   void draw();
 
-
-  void set_string(char * string, int length){
+  void set_string(char* string, int length)
+  {
     m_string = string;
     m_length = std::min(length, 20);
     m_cursor = strnlen(string, length);
   }
-  bool is_ok(){return m_ok;}
-
+  bool is_ok() { return m_ok; }
 };
 
-class c_message_box {
+class c_message_box
+{
 
-  const char * m_title;
+  const char* m_title;
 
   c_button_window m_ok_button;
 
-  public:
-  c_message_box(const char *title);
+public:
+  c_message_box(const char* title);
 
   void update();
   void draw();
 
-  bool ok_is_pressed() {return m_ok_button.is_pressed();}
-
+  bool ok_is_pressed() { return m_ok_button.is_pressed(); }
 };
 
-class c_yes_no_box {
+class c_yes_no_box
+{
 
-  const char * m_title;
+  const char* m_title;
 
   c_button_window m_yes_button;
   c_button_window m_no_button;
 
-  public:
-  c_yes_no_box(const char *title);
+public:
+  c_yes_no_box(const char* title);
 
   void update();
   void draw();
 
-  bool yes_is_pressed() {return m_yes_button.is_pressed();}
-  bool no_is_pressed() {return m_no_button.is_pressed();}
-
+  bool yes_is_pressed() { return m_yes_button.is_pressed(); }
+  bool no_is_pressed() { return m_no_button.is_pressed(); }
 };
 
-class c_menu {
+class c_menu
+{
 
   c_window m_window;
   bool m_enabled = false;
@@ -147,14 +148,12 @@ class c_menu {
   const int m_w = 300;
   const int m_h = 160;
 
-
-  public:
-  c_menu(const char *title, const char * const * items, int num_items);
+public:
+  c_menu(const char* title, const char* const* items, int num_items);
   void update();
   void draw();
-  void set_enabled(bool enabled){m_enabled = enabled;}
-  int get_selection(){return m_selection;}
-  int get_ok(){return m_ok;}
-  int get_cancel(){return m_cancel;}
-
+  void set_enabled(bool enabled) { m_enabled = enabled; }
+  int get_selection() { return m_selection; }
+  int get_ok() { return m_ok; }
+  int get_cancel() { return m_cancel; }
 };

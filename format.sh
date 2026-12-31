@@ -1,6 +1,50 @@
 #!/usr/bin/env bash
 
-# Format all C/C++ files in the repo using clang-format
-clang-format -i "Pico-Games/*.c" "Pico-Games/*.cpp" "Pico-Games/*.h" "Pico-Games/*.hpp"
+clang-format -i Pico-Games/asteroid.h
+clang-format -i Pico-Games/bullet.h
+clang-format -i Pico-Games/button.h
+clang-format -i Pico-Games/chess.h
+clang-format -i Pico-Games/colours.h
+clang-format -i Pico-Games/enemy.h
+clang-format -i Pico-Games/font_16x12.h
+clang-format -i Pico-Games/font_8x5.h
+clang-format -i Pico-Games/fonts.h
+clang-format -i Pico-Games/frame_buffer.h
+clang-format -i Pico-Games/games.h
+clang-format -i Pico-Games/gui_components.h
+clang-format -i Pico-Games/ili934x.h
+clang-format -i Pico-Games/images.h
+clang-format -i Pico-Games/invaderoids.h
+clang-format -i Pico-Games/mahjong.h
+clang-format -i Pico-Games/player.h
+clang-format -i Pico-Games/PWMAudio.h
+clang-format -i Pico-Games/ram_monitor.h
+clang-format -i Pico-Games/simple_ui.h
+clang-format -i Pico-Games/snake.h
+clang-format -i Pico-Games/sounds.h
+clang-format -i Pico-Games/terrorform.h
+clang-format -i Pico-Games/tetris.h
+clang-format -i Pico-Games/tunes.h
+clang-format -i Pico-Games/utils.h
+clang-format -i Pico-Games/asteroid.cpp
+clang-format -i Pico-Games/bullet.cpp
+clang-format -i Pico-Games/button.cpp
+clang-format -i Pico-Games/chess.cpp
+clang-format -i Pico-Games/enemy.cpp
+clang-format -i Pico-Games/fonts.cpp
+clang-format -i Pico-Games/frame_buffer.cpp
+clang-format -i Pico-Games/games.cpp
+clang-format -i Pico-Games/gui_components.cpp
+clang-format -i Pico-Games/ili934x.cpp
+clang-format -i Pico-Games/images.cpp
+clang-format -i Pico-Games/invaderoids.cpp
+clang-format -i Pico-Games/mahjong.cpp
+clang-format -i Pico-Games/player.cpp
+clang-format -i Pico-Games/PWMAudio.cpp
+clang-format -i Pico-Games/simple_ui.cpp
+clang-format -i Pico-Games/snake.cpp
+clang-format -i Pico-Games/sounds.cpp
+clang-format -i Pico-Games/terrorform.cpp
+clang-format -i Pico-Games/tetris.cpp
+clang-format -i Pico-Games/utils.cpp
 echo "✨ All files formatted."
-

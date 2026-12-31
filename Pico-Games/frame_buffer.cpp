@@ -163,31 +163,59 @@ void c_frame_buffer::draw_char(uint16_t x, uint16_t y, const uint8_t* font, char
   }
 }
 
-void c_frame_buffer :: fill_triangle(int x0, int y0, int x1, int y1, int x2, int y2, uint16_t colour, uint16_t alpha)
+void c_frame_buffer ::fill_triangle(int x0, int y0, int x1, int y1, int x2, int y2, uint16_t colour,
+                                    uint16_t alpha)
 {
-    // Sort the vertices by y-coordinate ascending (y0 <= y1 <= y2)
-    if (y0 > y1) { int t; t = y0; y0 = y1; y1 = t; t = x0; x0 = x1; x1 = t; }
-    if (y1 > y2) { int t; t = y1; y1 = y2; y2 = t; t = x1; x1 = x2; x2 = t; }
-    if (y0 > y1) { int t; t = y0; y0 = y1; y1 = t; t = x0; x0 = x1; x1 = t; }
+  // Sort the vertices by y-coordinate ascending (y0 <= y1 <= y2)
+  if (y0 > y1) {
+    int t;
+    t = y0;
+    y0 = y1;
+    y1 = t;
+    t = x0;
+    x0 = x1;
+    x1 = t;
+  }
+  if (y1 > y2) {
+    int t;
+    t = y1;
+    y1 = y2;
+    y2 = t;
+    t = x1;
+    x1 = x2;
+    x2 = t;
+  }
+  if (y0 > y1) {
+    int t;
+    t = y0;
+    y0 = y1;
+    y1 = t;
+    t = x0;
+    x0 = x1;
+    x1 = t;
+  }
 
-    int total_height = y2 - y0;
+  int total_height = y2 - y0;
 
-    for (int y = y0; y <= y2; y++) {
-        int second_half = y > y1 || y1 == y0;
-        int segment_height = second_half ? y2 - y1 : y1 - y0;
-        if (segment_height == 0) continue;
+  for (int y = y0; y <= y2; y++) {
+    int second_half = y > y1 || y1 == y0;
+    int segment_height = second_half ? y2 - y1 : y1 - y0;
+    if (segment_height == 0)
+      continue;
 
-        float _alpha = (float)(y - y0) / total_height;
-        float beta  = (float)(y - (second_half ? y1 : y0)) / segment_height;
+    float _alpha = (float)(y - y0) / total_height;
+    float beta = (float)(y - (second_half ? y1 : y0)) / segment_height;
 
-        int ax = x0 + (x2 - x0) * _alpha;
-        int bx = second_half
-            ? x1 + (x2 - x1) * beta
-            : x0 + (x1 - x0) * beta;
+    int ax = x0 + (x2 - x0) * _alpha;
+    int bx = second_half ? x1 + (x2 - x1) * beta : x0 + (x1 - x0) * beta;
 
-        if (ax > bx) { int t = ax; ax = bx; bx = t; }
-        draw_line(ax, y, bx, y, colour, alpha);
+    if (ax > bx) {
+      int t = ax;
+      ax = bx;
+      bx = t;
     }
+    draw_line(ax, y, bx, y, colour, alpha);
+  }
 }
 
 void c_frame_buffer::fill_circle(uint16_t xc, uint16_t yc, uint16_t radius, uint16_t colour,
