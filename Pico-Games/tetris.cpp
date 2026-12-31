@@ -397,13 +397,17 @@ static void draw_level(int level)
   frame_buffer.draw_string(x, y, font_8x5, message, COLOUR_BLACK);
 }
 
-static void wait_touch_release(){
+static void wait_touch_release()
+{
   uint32_t last_touch = get_millis();
-  while(1){
-    if(is_touched()){
+  while (1) {
+    if (is_touched()) {
       last_touch = get_millis();
     } else {
-      if(get_millis()-last_touch > 100){ printf("return\n"); return;}
+      if (get_millis() - last_touch > 100) {
+        printf("return\n");
+        return;
+      }
     }
   }
 }
@@ -427,7 +431,7 @@ static void game_over()
       return;
     if (button_right.is_pressed())
       return;
-    if(is_touched()){
+    if (is_touched()) {
       wait_touch_release();
       return;
     }

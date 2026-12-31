@@ -90,7 +90,11 @@ public:
     m_length = std::min(length, 20);
     m_cursor = strnlen(string, length);
   }
-  bool is_ok() { return m_ok; m_ok=false;}
+  bool is_ok()
+  {
+    return m_ok;
+    m_ok = false;
+  }
 };
 
 class c_message_box
@@ -152,13 +156,22 @@ public:
   void update();
   void draw();
   int get_selection() { return m_selection; }
-  int get_ok() { return m_ok; m_ok=false;}
-  int get_cancel() { return m_cancel; m_cancel=false;}
+  int get_ok()
+  {
+    return m_ok;
+    m_ok = false;
+  }
+  int get_cancel()
+  {
+    return m_cancel;
+    m_cancel = false;
+  }
 };
 
-struct s_image{
-  const uint8_t *image;
-  const uint16_t *palette;
+struct s_image
+{
+  const uint8_t* image;
+  const uint16_t* palette;
   const uint16_t width;
   const uint16_t height;
 };
@@ -167,7 +180,7 @@ class c_picture_menu
 {
 
   c_window m_window;
-  const s_image *m_items;
+  const s_image* m_items;
 
   bool m_ok = false;
   bool m_cancel = false;
@@ -185,6 +198,14 @@ public:
   void update();
   void draw();
   int get_selection() { return m_selection; }
-  int get_ok() { return m_ok; m_ok=false;}
-  int get_cancel() { return m_cancel; m_cancel=false;}
+  int get_ok()
+  {
+    return m_ok;
+    m_ok = false;
+  }
+  int get_cancel()
+  {
+    return m_cancel;
+    m_cancel = false;
+  }
 };

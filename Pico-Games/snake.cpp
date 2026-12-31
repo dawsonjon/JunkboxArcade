@@ -67,12 +67,14 @@ bool c_snake::update(uint32_t elapsed_ms)
   return true;
 }
 
-static void wait_touch_release(){
+static void wait_touch_release()
+{
   uint32_t last_touch = get_millis();
-  while(1){
-    if(is_touched()){
+  while (1) {
+    if (is_touched()) {
       last_touch = get_millis();
-    } else if(get_millis()-last_touch > 100) return;
+    } else if (get_millis() - last_touch > 100)
+      return;
   }
 }
 
@@ -115,7 +117,7 @@ void draw_game_over()
       return;
     if (button_right.is_pressed())
       return;
-    if (is_touched()){
+    if (is_touched()) {
       wait_touch_release();
       return;
     }

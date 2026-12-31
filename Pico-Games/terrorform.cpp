@@ -360,7 +360,8 @@ void c_terror_form::draw_HUD()
     snprintf(buffer, 50, "Angle: %.0f\n", tanks[current_player].angle);
     frame_buffer.draw_string(220, 40, font_8x5, buffer,
                              selection == 0 ? COLOUR_AQUA : COLOUR_WHITE);
-    frame_buffer.draw_string(220, 50, font_8x5, "Quit", selection == 2 ? COLOUR_AQUA : COLOUR_WHITE);
+    frame_buffer.draw_string(220, 50, font_8x5, "Quit",
+                             selection == 2 ? COLOUR_AQUA : COLOUR_WHITE);
 
     snprintf(buffer, 50, "Player: %u\n", !current_player + 1);
     frame_buffer.draw_string(10, 10, font_8x5, buffer, COLOUR_GREY);
@@ -416,12 +417,14 @@ void c_terror_form::draw()
   draw_HUD();
 }
 
-static void wait_touch_release(){
+static void wait_touch_release()
+{
   uint32_t last_touch = get_millis();
-  while(1){
-    if(is_touched()){
+  while (1) {
+    if (is_touched()) {
       last_touch = get_millis();
-    } else if(get_millis()-last_touch > 100) return;
+    } else if (get_millis() - last_touch > 100)
+      return;
   }
 }
 
@@ -451,7 +454,7 @@ void draw_game_over(int player)
       return;
     if (button_right.is_pressed())
       return;
-    if(is_touched()){
+    if (is_touched()) {
       wait_touch_release();
       return;
     }
@@ -487,7 +490,8 @@ void c_terror_form::play(const char player[], s_terror_settings& settings)
 
     if (button_down.is_pressed() || button_down.is_held())
       selection++;
-    if (selection > 2) selection = 0;
+    if (selection > 2)
+      selection = 0;
     if (button_up.is_pressed() || button_up.is_held())
       fire();
 
