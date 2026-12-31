@@ -109,44 +109,58 @@ s_settings settings = {
 
     //tetris settings
     {{
-      {"Bob", 64000},
-      {"Bob", 32000},
-      {"Bob", 16000},
-      {"Bob", 8000},
-      {"Bob", 4000},
-      {"Bob", 2000},
-      {"Bob", 1000},
-      {"Bob", 100},
-      {"Bob", 10},
-      {"Bob", 1},
+      {"Player X", 64000},
+      {"Player X", 32000},
+      {"Player X", 16000},
+      {"Player X", 8000},
+      {"Player X", 4000},
+      {"Player X", 2000},
+      {"Player X", 1000},
+      {"Player X", 100},
+      {"Player X", 10},
+      {"Player X", 1},
     }},
 
     // snake settings
     {{
-      {"Bob", 64000},
-      {"Bob", 32000},
-      {"Bob", 16000},
-      {"Bob", 8000},
-      {"Bob", 4000},
-      {"Bob", 2000},
-      {"Bob", 1000},
-      {"Bob", 100},
-      {"Bob", 10},
-      {"Bob", 1},
+      {"Player X", 64000},
+      {"Player X", 32000},
+      {"Player X", 16000},
+      {"Player X", 8000},
+      {"Player X", 4000},
+      {"Player X", 2000},
+      {"Player X", 1000},
+      {"Player X", 100},
+      {"Player X", 10},
+      {"Player X", 1},
     }},
 
     // terrorform settings
     {{
-      {"Bob", 64000},
-      {"Bob", 32000},
-      {"Bob", 16000},
-      {"Bob", 8000},
-      {"Bob", 4000},
-      {"Bob", 2000},
-      {"Bob", 1000},
-      {"Bob", 100},
-      {"Bob", 10},
-      {"Bob", 1},
+      {"Player X", 64000},
+      {"Player X", 32000},
+      {"Player X", 16000},
+      {"Player X", 8000},
+      {"Player X", 4000},
+      {"Player X", 2000},
+      {"Player X", 1000},
+      {"Player X", 100},
+      {"Player X", 10},
+      {"Player X", 1},
+    }},
+
+    // invaderoids settings
+    {{
+      {"Player X", 64000, 10},
+      {"Player X", 32000, 9},
+      {"Player X", 16000, 8},
+      {"Player X", 8000, 7},
+      {"Player X", 4000, 6},
+      {"Player X", 2000, 5},
+      {"Player X", 1000, 4},
+      {"Player X", 100, 3},
+      {"Player X", 10, 2},
+      {"Player X", 1, 1},
     }}
 
   },
@@ -177,9 +191,11 @@ void setup() {
 
 
 void loop() {
-  srand(analogRead(A0));
-  play_games(settings.game_settings);
-  save();
+  do{
+    srand(analogRead(A0));
+    play_games(settings.game_settings);
+    save();
+  } while (play_again());
 }
 
 ///////////////////////////////////////////////////////////////////////////////

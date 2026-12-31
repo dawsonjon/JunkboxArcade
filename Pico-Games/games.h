@@ -19,3 +19,4 @@ struct s_game_settings
 
 char* get_player(s_game_settings& game_settings);
 void play_games(s_game_settings& settings);
+bool play_again();

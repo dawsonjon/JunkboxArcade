@@ -16,10 +16,18 @@
 #include "colours.h"
 #include "fonts.h"
 #include "frame_buffer.h"
+#include "src/thumbnails/invaderoids.h"
+#include "src/thumbnails/tetroids.h"
+#include "src/thumbnails/micromax.h"
+#include "src/thumbnails/snake.h"
+#include "src/thumbnails/mahjong.h"
+#include "src/thumbnails/terrorform.h"
+
+
 #include <cstdlib>
 #include <cstring>
-
 #include <cstdio>
+
 
 // hardware specific functions to be provided by integrator
 extern button button_left, button_right, button_up, button_down;
@@ -31,14 +39,21 @@ extern void get_point(int16_t& x, int16_t& y);
 
 static int select_game()
 {
-  const char* items[] = {"Micromax Chess", "Mahjong Solitaire", "Tetroids",     "Snake",
-                         "TerrorForm",     "Invaderoids",       "Select Player"};
-  c_menu menu("Select Game", items, 6);
-  menu.set_enabled(true);
+  const s_image items[] = {
+    {micromax[0], micromax_palette, 227, 170},
+    {mahjong[0], mahjong_palette, 227, 170},
+    {tetroids[0], tetroids_palette, 227, 170},
+    {snake[0], snake_palette, 227, 170},
+    {terrorform[0], terrorform_palette, 227, 170},
+    {invaderoids[0], invaderoids_palette, 227, 170},
+    {invaderoids[0], invaderoids_palette, 227, 170},
+  };
+
+
+  c_picture_menu menu("Select Game", items, 7);
   while (1) {
     menu.update();
     if (menu.get_ok() || menu.get_cancel()) {
-      menu.set_enabled(false);
       int selection = menu.get_selection();
       return selection;
     }
@@ -54,12 +69,11 @@ static int select_player(s_game_settings& game_settings)
   for (int i = 0; i < 10; i++) {
     items[i] = game_settings.players[i];
   }
+
   c_menu menu("Select Player", items, 10);
-  menu.set_enabled(true);
   while (1) {
     menu.update();
     if (menu.get_ok() || menu.get_cancel()) {
-      menu.set_enabled(false);
       int selection = menu.get_selection();
       return selection;
     }
@@ -83,7 +97,7 @@ char* get_player(s_game_settings& game_settings)
   }
 }
 
-static bool play_again()
+bool play_again()
 {
   c_yes_no_box yes_no_box("Play Again?");
   while (1) {
@@ -97,11 +111,11 @@ static bool play_again()
   }
 }
 
-c_tetris tetris;
-c_snake snake;
-c_mahjong mahjong;
-c_terror_form terrorform;
-c_game invaderoids(320, 240, 120e6);
+c_tetris tetris_game;
+c_snake snake_game;
+c_mahjong mahjong_game;
+c_terror_form terrorform_game;
+c_game invaderoids_game(320, 240, 120e6);
 static const char* player = NULL;
 void play_games(s_game_settings& game_settings)
 {
@@ -109,8 +123,8 @@ void play_games(s_game_settings& game_settings)
   if (player == NULL)
     player = game_settings.players[0];
   uint32_t seed = rand();
-  int game = select_game();
-  do {
+  static int game = 0;
+  game = select_game();
     switch (game) {
     case 0:
     default:
@@ -118,28 +132,27 @@ void play_games(s_game_settings& game_settings)
       break;
 
     case 1:
-      seed = mahjong.play(seed);
+      seed = mahjong_game.play(seed);
       break;
 
     case 2:
-      tetris.play(player, game_settings.tetris_settings);
+      tetris_game.play(player, game_settings.tetris_settings);
       break;
 
     case 3:
-      snake.play(player, game_settings.snake_settings);
+      snake_game.play(player, game_settings.snake_settings);
       break;
 
     case 4:
-      terrorform.play(player, game_settings.terror_settings);
+      terrorform_game.play(player, game_settings.terror_settings);
       break;
 
     case 5:
-      invaderoids.run(game_settings.invaderoids_settings);
+      invaderoids_game.run(game_settings.invaderoids_settings);
       break;
 
     case 6:
       player = get_player(game_settings);
       return;
     };
-  } while (play_again());
 }

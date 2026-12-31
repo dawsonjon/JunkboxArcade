@@ -88,13 +88,15 @@ void c_button_window::update()
   if (m_button.is_pressed())
     m_pressed = true;
   static bool held = false;
+  static uint32_t last_touch = get_millis();
   int16_t x, y;
   get_point(x, y);
   if (is_touched() && (x > m_x) && (y > m_y) && (x < (m_x + m_w)) && (y < (m_y + m_h))) {
+    last_touch = get_millis();
     if (!held)
       m_pressed = true;
     held = true;
-  } else
+  } else if (get_millis() - last_touch > 100)
     held = false;
 }
 
@@ -108,7 +110,7 @@ void c_button_window::draw()
 
 // message box
 c_message_box ::c_message_box(const char* title)
-    : m_ok_button(10 + 3 * 300 / 4, 205, 300 / 4, 25, "Ok", button_up)
+    : m_ok_button(10 + 3 * 300 / 4, 210, 300 / 4, 25, "Ok", button_up)
 {
   m_title = title;
 }
@@ -127,8 +129,8 @@ void c_message_box ::draw()
 
 // yes no box
 c_yes_no_box ::c_yes_no_box(const char* title)
-    : m_yes_button(10 + 2 * 300 / 4, 205, 300 / 4, 25, "Yes", button_down),
-      m_no_button(10 + 3 * 300 / 4, 205, 300 / 4, 25, "No", button_up)
+    : m_yes_button(10 + 2 * 300 / 4, 210, 300 / 4, 25, "Yes", button_down),
+      m_no_button(10 + 3 * 300 / 4, 210, 300 / 4, 25, "No", button_up)
 {
   m_title = title;
 }
@@ -149,10 +151,10 @@ void c_yes_no_box ::draw()
 
 // window
 c_window ::c_window(const char* title, const char* btn1, const char* btn2)
-    : m_button1(10 + 0 * 300 / 4, 205, 300 / 4, 25, btn1, button_left),
-      m_button2(10 + 1 * 300 / 4, 205, 300 / 4, 25, btn2, button_right),
-      m_ok_button(10 + 2 * 300 / 4, 205, 300 / 4, 25, "Ok", button_down),
-      m_cancel_button(10 + 3 * 300 / 4, 205, 300 / 4, 25, "Cancel", button_up)
+    : m_button1(10 + 0 * 300 / 4, 210, 300 / 4, 25, btn1, button_left),
+      m_button2(10 + 1 * 300 / 4, 210, 300 / 4, 25, btn2, button_right),
+      m_ok_button(10 + 2 * 300 / 4, 210, 300 / 4, 25, "Ok", button_down),
+      m_cancel_button(10 + 3 * 300 / 4, 210, 300 / 4, 25, "Cancel", button_up)
 {
   m_title = title;
   m_btn1 = btn1;
@@ -170,8 +172,8 @@ void c_window ::update()
 void c_window ::draw()
 {
   frame_buffer.clear(BACKGROUND);
-  text_box_16x12(10, 10, 300, 25, m_title);
-  outline(10, 35, 300, 165);
+  text_box_16x12(10, 5, 300, 20, m_title);
+  outline(10, 35, 300, 170);
   m_button1.draw();
   m_button2.draw();
   m_ok_button.draw();
@@ -185,20 +187,21 @@ c_menu ::c_menu(const char* title, const char* const* items, int num_items)
 
 void c_menu::update()
 {
-  if (m_enabled) {
     m_window.update();
 
     static bool held = false;
+    static uint32_t last_touch = get_millis();
     int16_t x, y;
     get_point(x, y);
     if (is_touched() && (x > m_x) && (y > m_y) && (x < (m_x + m_w)) && (y < (m_y + m_h))) {
+      last_touch = get_millis();
       if (!held) {
         int item_on_screen = (y - m_y) / m_y_step;
         if ((item_on_screen + m_offset) < m_num_items)
           m_menu_item = item_on_screen + m_offset;
       }
       held = true;
-    } else
+    } else if (get_millis() - last_touch > 100)
       held = false;
 
     if (m_window.ok_is_pressed()) {
@@ -207,7 +210,7 @@ void c_menu::update()
     }
 
     if (m_window.cancel_is_pressed()) {
-      m_ok = false;
+      m_cancel = true;
     }
 
     if (m_window.button1_is_pressed() && m_menu_item > 0) {
@@ -223,22 +226,19 @@ void c_menu::update()
     if (m_menu_item > m_offset + m_num_items_on_screen - 1) {
       m_offset++;
     }
-  }
 }
 
 void c_menu::draw()
 {
-  if (m_enabled) {
-    m_window.draw();
-    for (uint8_t idx = 0; idx < m_num_items_on_screen; ++idx) {
-      const uint8_t menu_item_index = idx + m_offset;
-      if (menu_item_index < m_num_items) {
-        const bool active = m_menu_item == menu_item_index;
-        text_box_16x12(m_x, m_y + idx * m_y_step, m_w, m_y_step, m_items[menu_item_index]);
-        if (active) {
-          frame_buffer.draw_rect(m_x, m_y + idx * m_y_step, m_w, m_y_step, COLOUR_PURPLE);
-          frame_buffer.fill_rect(m_x, m_y + idx * m_y_step, m_w, m_y_step, COLOUR_WHITE, 64);
-        }
+  m_window.draw();
+  for (uint8_t idx = 0; idx < m_num_items_on_screen; ++idx) {
+    const uint8_t menu_item_index = idx + m_offset;
+    if (menu_item_index < m_num_items) {
+      const bool active = m_menu_item == menu_item_index;
+      text_box_16x12(m_x, m_y + idx * m_y_step, m_w, m_y_step, m_items[menu_item_index]);
+      if (active) {
+        frame_buffer.draw_rect(m_x, m_y + idx * m_y_step, m_w, m_y_step, COLOUR_PURPLE);
+        frame_buffer.fill_rect(m_x, m_y + idx * m_y_step, m_w, m_y_step, COLOUR_WHITE, 64);
       }
     }
   }
@@ -340,4 +340,49 @@ void c_keyboard ::draw()
   outline(10, 40, 300, 25);
   for (int i = 0; i < num_keys; i++)
     keys[i].draw();
+}
+
+//picture menu
+c_picture_menu ::c_picture_menu(const char* title, const s_image items[], int num_items)
+    : m_window(title, "Prev", "Next"), m_items(items), m_num_items(num_items)
+{
+}
+
+void c_picture_menu::update()
+{
+  m_window.update();
+
+  static bool held = false;
+
+  if (m_window.ok_is_pressed()) {
+    m_selection = m_menu_item;
+    m_ok = true;
+  }
+
+  if (m_window.cancel_is_pressed()) {
+    m_cancel = true;
+  }
+
+  if (m_window.button1_is_pressed() && m_menu_item > 0) {
+    m_menu_item--;
+  }
+
+  if (m_window.button2_is_pressed() && m_menu_item < m_num_items - 1) {
+    m_menu_item++;
+  }
+
+}
+
+void c_picture_menu::draw()
+{
+  m_window.draw();
+  frame_buffer.fill_rect(10, 35, 300, 170, COLOUR_BLACK);
+  s_image image = m_items[m_menu_item];
+  for (int yy = 0; yy < image.height; yy++) {
+    for (int xx = 0; xx < image.width; xx++) {
+      uint16_t pixel = image.palette[image.image[yy * image.width + xx]];
+      frame_buffer.set_pixel(xx+m_x, yy+m_y, pixel);
+
+    }
+  }
 }

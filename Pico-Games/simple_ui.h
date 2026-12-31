@@ -90,7 +90,7 @@ public:
     m_length = std::min(length, 20);
     m_cursor = strnlen(string, length);
   }
-  bool is_ok() { return m_ok; }
+  bool is_ok() { return m_ok; m_ok=false;}
 };
 
 class c_message_box
@@ -131,7 +131,6 @@ class c_menu
 {
 
   c_window m_window;
-  bool m_enabled = false;
   const char* const* m_items;
 
   bool m_ok = false;
@@ -143,17 +142,49 @@ class c_menu
   const int m_num_items_on_screen = 8;
 
   const int m_x = 10;
-  const int m_y = 35;
+  const int m_y = 40;
   const int m_y_step = 20;
   const int m_w = 300;
-  const int m_h = 160;
+  const int m_h = 170;
 
 public:
   c_menu(const char* title, const char* const* items, int num_items);
   void update();
   void draw();
-  void set_enabled(bool enabled) { m_enabled = enabled; }
   int get_selection() { return m_selection; }
-  int get_ok() { return m_ok; }
-  int get_cancel() { return m_cancel; }
+  int get_ok() { return m_ok; m_ok=false;}
+  int get_cancel() { return m_cancel; m_cancel=false;}
+};
+
+struct s_image{
+  const uint8_t *image;
+  const uint16_t *palette;
+  const uint16_t width;
+  const uint16_t height;
+};
+
+class c_picture_menu
+{
+
+  c_window m_window;
+  const s_image *m_items;
+
+  bool m_ok = false;
+  bool m_cancel = false;
+  int m_selection = 0;
+  int m_menu_item = 0;
+  int m_num_items = 0;
+
+  const int m_x = 45;
+  const int m_y = 35;
+  const int m_w = 240;
+  const int m_h = 180;
+
+public:
+  c_picture_menu(const char* title, const s_image items[], int num_items);
+  void update();
+  void draw();
+  int get_selection() { return m_selection; }
+  int get_ok() { return m_ok; m_ok=false;}
+  int get_cancel() { return m_cancel; m_cancel=false;}
 };

@@ -18,6 +18,15 @@ python index_image.py ../images/explode1.png false
 python index_image.py ../images/explode2.png false
 mv *.h *.cpp ../Pico-Games/src/terror_form
 
+#generate thumbnails
+python index_image.py ../images/thumbnails/invaderoids.png false
+python index_image.py ../images/thumbnails/tetroids.png false
+python index_image.py ../images/thumbnails/mahjong.png false
+python index_image.py ../images/thumbnails/snake.png false
+python index_image.py ../images/thumbnails/micromax.png false
+python index_image.py ../images/thumbnails/terrorform.png false
+mv *.h *.cpp ../Pico-Games/src/thumbnails
+
 #generate mahjong images
 python index_image.py ../images/tile_image.png false
 python index_image.py ../images/mahjong_tiles/tile_00.png false
