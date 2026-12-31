@@ -8,18 +8,18 @@ Junkbox Arcade is a tiny retro-style game console built around a Raspberry Pi Pi
 Documentation
 -------------
 
-For technical details refer to the `technical documentation <https://101-things.readthedocs.io/en/latest/junkbox_arcade.html>`__.
+For technical details, refer to the `technical documentation <https://101-things.readthedocs.io/en/latest/junkbox_arcade.html>`__.
 
 3D-Printed Enclosure
 --------------------
 
-A 3D printed enclosure can be found `here <https://github.com/dawsonjon/JunkboxArcade/tree/main/enclosure>`__, including stl files and FreeCAD design files.
+A 3D-printed enclosure can be found `here <https://github.com/dawsonjon/JunkboxArcade/tree/main/enclosure>`__, including STL files and FreeCAD design files.
 
 
 Install Arduino Pico
 --------------------
 
-JunkboxArcade is written in pure C++, with a demo application is provided as an `Arduino sketch <https://github.com/dawsonjon/JunkboxArcade/tree/main/invaderoids>`__. The `Arduino Pico <https://github.com/earlephilhower/arduino-pico>`__ port by Earle Philhower is probably the easiest way to install and configure a C++ development environment for the Raspberry Pi Pico. Its possible to install the tool and get up-and running with example applications in just a few minutes. Refer to the `installation instructions <https://github.com/earlephilhower/arduino-pico?tab=readme-ov-file#installing-via-arduino-boards-manager>`__ and the `online documentation <https://arduino-pico.readthedocs.io/en/latest/>`__ to get started.
+JunkboxArcade is written in pure C++, with a demo application provided as an `Arduino sketch <https://github.com/dawsonjon/JunkboxArcade/tree/main/invaderoids>`__. The `Arduino Pico <https://github.com/earlephilhower/arduino-pico>`__ port by Earle Philhower is probably the easiest way to install and configure a C++ development environment for the Raspberry Pi Pico. You can install the tool and get up and running with example applications in just a few minutes. Refer to the `installation instructions <https://github.com/earlephilhower/arduino-pico?tab=readme-ov-file#installing-via-arduino-boards-manager>`__ and the `online documentation <https://arduino-pico.readthedocs.io/en/latest/>`__ to get started.
 
 
 Update!
@@ -28,21 +28,21 @@ Update!
 Five additional games added:
 
 + Chess (wrapper for micromax chess by H.G.Muller).
-+ Tetroids (tetris clone).
++ Tetroids (Tetris clone).
 + Snake.
 + Mahjong Solitaire.
-+ TerrorForm (turns based artillery game).
++ TerrorForm (turn-based artillery game).
 
-For more details see `part 2 of the docs <https://101-things.readthedocs.io/en/latest/junkbox_arcade_part2.html>`__.
+For more details, see `part 2 of the docs <https://101-things.readthedocs.io/en/latest/junkbox_arcade_part2.html>`__.
 
 Adding Touch Capability
 -----------------------
 
-The ILI 9341 display's available in two flavours: with or without touchscreen capability. If your display has the touchscreen option, you can enable it using this simple circuit.
+The ILI 9341 display is available in two flavours: with or without touchscreen capability. If your display has the touchscreen option, you can enable it using this simple circuit.
 
 .. image:: images/touchscreen_circuit.png
 
-I've shared the SPI bus between the display and the touchscreen controller, reducing the number of IO pins consumed. The driver automatically changes the SPI speed when it switches between the two. If you don't have the touch controller in your display, the games will still work using the buttons. These types of touchscreens work best if they are calibrated. The calibration process starts the first time the firmware is used, and the calibration settings are stored in flash, so you don't need to repeat it.
+I've shared the SPI bus between the display and the touchscreen controller, reducing the number of IO pins consumed. The driver automatically changes the SPI speed when it switches between the two. If your display doesn't have a touch controller, the games will still work using the buttons. These types of touchscreens work best if they are calibrated. The calibration process starts the first time the firmware is used, and the calibration settings are stored in flash, so you don't need to repeat it.
 
 
 
@@ -52,5 +52,17 @@ Credits
 This project uses the following libraries:
 
 + `ILI934X display driver by Darren Horrocks. <https://github.com/bizzehdee/pico-libs/tree/master/src/common/ili934x>`__
-+ `The excellent 133-line Micromax Chessimplementation  by HG Müller <https://home.hccnet.nl/h.g.muller/max-src2.html>`_
++ `The excellent 133-line Micromax Chess implementation by HG Müller. <https://home.hccnet.nl/h.g.muller/max-src2.html>`_
+
+
+
+
+
+
+
+
+
+
+
+
 
