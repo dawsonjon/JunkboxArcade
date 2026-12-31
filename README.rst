@@ -19,7 +19,7 @@ A 3D-printed enclosure can be found `here <https://github.com/dawsonjon/JunkboxA
 Install Arduino Pico
 --------------------
 
-JunkboxArcade is written in pure C++, with a demo application provided as an `Arduino sketch <https://github.com/dawsonjon/JunkboxArcade/tree/main/invaderoids>`__. The `Arduino Pico <https://github.com/earlephilhower/arduino-pico>`__ port by Earle Philhower is probably the easiest way to install and configure a C++ development environment for the Raspberry Pi Pico. You can install the tool and get up and running with example applications in just a few minutes. Refer to the `installation instructions <https://github.com/earlephilhower/arduino-pico?tab=readme-ov-file#installing-via-arduino-boards-manager>`__ and the `online documentation <https://arduino-pico.readthedocs.io/en/latest/>`__ to get started.
+JunkboxArcade is written in pure C++, with a demo application provided as an `Arduino sketch <https://github.com/dawsonjon/JunkboxArcade/tree/main/Pico-Games>`__. The `Arduino Pico <https://github.com/earlephilhower/arduino-pico>`__ port by Earle Philhower is probably the easiest way to install and configure a C++ development environment for the Raspberry Pi Pico. You can install the tool and get up and running with example applications in just a few minutes. Refer to the `installation instructions <https://github.com/earlephilhower/arduino-pico?tab=readme-ov-file#installing-via-arduino-boards-manager>`__ and the `online documentation <https://arduino-pico.readthedocs.io/en/latest/>`__ to get started.
 
 
 Update!
